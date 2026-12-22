@@ -98,12 +98,13 @@ enabled, checked, text, icon ve display sahipliği native `SK.Button`’da kalı
 |---|---|
 | Common | Filled (varsayılan), `elevated`, `filledTonal`, `outline`, `ghost` |
 | Boyut | `buttonExtraSmall`, `buttonSmall`, `buttonMedium`, `buttonLarge`, `buttonExtraLarge` |
-| Icon | `iconStandard`, `iconFilled`, `iconTonal`, `iconOutlined`; toggle için `iconFilledCheckable`/`iconTonalCheckable`; XS–XL ve Narrow/Default/Wide |
+| Icon | `iconStandard`, `iconFilled`, `iconTonal`, `iconOutlined`; toggle için `iconFilledCheckable`/`iconTonalCheckable`; XS–XL ve Narrow/Default/Wide; kare köşe için boyuttan önce `square` |
 | Joined | `connectedLeading/Middle/Trailing`, icon rolleri ve native ButtonGroup |
 | Segmented | leading/middle/trailing, XS/S/M; native seçim ve opt-in checkmark |
 | Split | `splitLeading`, `splitTrailing`; iki native hedef, tüketicinin native Menu’sü |
 | FAB | `fabSmall`, `fab`, `fabLarge`, `fabExtended` |
 | Inline FAB menu | `fabMenuToggle`, `fabMenuAction`; tüketicide native button/Flickable bileşimi |
+| Tool bar | `floatingToolBar`: içeriğin üstünde yüzen çubuk; kendi tonu, 28 px köşe ve gölge |
 | Menu | native `SK.Menu` / `SK.MenuItem`; Material3 renk/ölçü ve tek gölge eşlemesi |
 
 Güncel Qt geometri baseline'ı pinned QmlMaterial'dır: common XS/S/M/L/XL paint
