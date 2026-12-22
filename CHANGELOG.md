@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Add the `floatingToolBar` tool bar variation (own tone, extra large corners, shadow)
+  and `square`, a square shape for buttons of any size.
+
 - Require Qavsi Icons 0.2. Applications now package Material fonts with
   `qavsi_icons_add_material_fonts`; the comparison uses `ALL VARIABLE` to retain
   checked-icon FILL animation. Document source and installed consumer migration.

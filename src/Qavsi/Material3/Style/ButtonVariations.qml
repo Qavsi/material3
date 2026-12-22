@@ -12,6 +12,21 @@ QtObject {
     required property Material3Theme tokens
     default property list<QtObject> registrations: [
         SK.StyleVariation { name: "standardButtonGroup"; toolBar.spacing: root.tokens.spacingSmall },
+        // Floats over the content, so it needs a tone of its own and a shadow.
+        SK.StyleVariation {
+            name: "floatingToolBar"
+            toolBar.background {
+                radius: root.tokens.radiusExtraLarge
+                color: root.tokens.dark ? root.tokens.surfaceContainerHighest : root.tokens.surfaceContainerLowest
+                data: Material3MenuParameters { tokens: root.tokens; reducedMotion: root.sourceStyle.effectiveReducedMotion }
+                shadow {
+                    visible: true
+                    color: root.tokens.shadow
+                    opacity: root.tokens.elevationContainerOpacity
+                    delegate: root.sourceStyle.menuDelegate.shadow
+                }
+            }
+        },
         ButtonVariation { name: "filled"; sourceStyle: root.sourceStyle; tokens: root.tokens; containerColor: tokens.primary; contentColor: tokens.primaryForeground },
         ButtonVariation { name: "elevated"; sourceStyle: root.sourceStyle; tokens: root.tokens; containerColor: tokens.surfaceContainerLow; contentColor: tokens.primary; elevated: true },
         ButtonVariation { name: "filledTonal"; sourceStyle: root.sourceStyle; tokens: root.tokens; containerColor: tokens.secondaryContainer; contentColor: tokens.secondaryContainerForeground; checkedContainerColor: tokens.secondary; checkedContentColor: tokens.secondaryForeground },
@@ -47,6 +62,16 @@ QtObject {
         IconButtonSizeVariation { name: "iconLargeWide"; sourceStyle: root.sourceStyle; tokens: root.tokens; metrics: IconRecipe.large; containerWidth: IconRecipe.large.wideWidth; checkedRadius: tokens.radiusExtraLarge; pressedRadius: tokens.radiusLarge },
         IconButtonSizeVariation { name: "iconExtraLarge"; sourceStyle: root.sourceStyle; tokens: root.tokens; metrics: IconRecipe.extraLarge; containerWidth: IconRecipe.extraLarge.defaultWidth; checkedRadius: tokens.radiusExtraLarge; pressedRadius: tokens.radiusLarge },
         IconButtonSizeVariation { name: "iconExtraLargeNarrow"; sourceStyle: root.sourceStyle; tokens: root.tokens; metrics: IconRecipe.extraLarge; containerWidth: IconRecipe.extraLarge.narrowWidth; checkedRadius: tokens.radiusExtraLarge; pressedRadius: tokens.radiusLarge },
-        IconButtonSizeVariation { name: "iconExtraLargeWide"; sourceStyle: root.sourceStyle; tokens: root.tokens; metrics: IconRecipe.extraLarge; containerWidth: IconRecipe.extraLarge.wideWidth; checkedRadius: tokens.radiusExtraLarge; pressedRadius: tokens.radiusLarge }
+        IconButtonSizeVariation { name: "iconExtraLargeWide"; sourceStyle: root.sourceStyle; tokens: root.tokens; metrics: IconRecipe.extraLarge; containerWidth: IconRecipe.extraLarge.wideWidth; checkedRadius: tokens.radiusExtraLarge; pressedRadius: tokens.radiusLarge },
+        // Square shape for any button; one corner in every state. List it before the size.
+        SK.StyleVariation {
+            name: "square"
+            control {
+                background.radius: root.tokens.radiusSmall
+                pressed.background.radius: root.tokens.radiusSmall
+                checked.background.radius: root.tokens.radiusSmall
+                checked.pressed.background.radius: root.tokens.radiusSmall
+            }
+        }
     ]
 }
