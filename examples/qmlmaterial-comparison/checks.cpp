@@ -1,5 +1,6 @@
 #include <QGuiApplication>
 #include <QAccessible>
+#include <QFile>
 #include <QImage>
 #include <QMetaObject>
 #include <QMetaEnum>
@@ -12,6 +13,7 @@
 #include <QQuickItemGrabResult>
 #include <QQuickWindow>
 #include <QSignalSpy>
+#include <QTemporaryDir>
 #include <QTest>
 #include <QMetaEnum>
 #include <memory>
@@ -1035,8 +1037,25 @@ void checkSelection(QQuickWindow &window)
     }
 }
 
+QImage grabbed(QQuickItem *item)
+{
+    const auto capture = item->grabToImage();
+    return capture && QTest::qWaitFor([&] { return !capture->image().isNull(); }) ? capture->image() : QImage();
+}
+
 void checkFab(QQuickWindow &window)
 {
+    if (auto *small = control(window, "comparison.fab.small")) {
+        reveal(small);
+        const auto image = grabbed(small);
+        const auto at = [&](int x, int y) {
+            const auto dpr = image.devicePixelRatio();
+            return image.pixelColor(qRound(x * dpr), qRound(y * dpr));
+        };
+        // Material 3 gives the small FAB a 12 px corner: (2, 2) is outside it, (5, 5) is inside.
+        expect(!image.isNull() && at(2, 2) != at(20, 5) && at(5, 5) == at(20, 5),
+               "the small FAB paints Material 3's medium corner");
+    }
     auto *fab = control(window, "comparison.fab.extended");
     if (!fab)
         return;
@@ -1110,6 +1129,73 @@ void checkButtonColorRoles(QQuickWindow &window)
         }
     }
     window.setProperty("darkMode", previousDark);
+}
+
+// Icons whose color the caller did not set follow the control; the caller's own colors stay.
+void checkIconColors(QQmlEngine &engine, QQuickWindow &window)
+{
+    const auto paints = [](const QImage &image, const QColor &ink, int right) {
+        const int width = qMin(image.width(), qRound(right * image.devicePixelRatio()));
+        for (int y = 0; y < image.height(); ++y)
+            for (int x = 0; x < width; ++x) {
+                const auto pixel = image.pixelColor(x, y);
+                if (pixel.alpha() > 200 && qAbs(pixel.red() - ink.red()) < 12
+                    && qAbs(pixel.green() - ink.green()) < 12 && qAbs(pixel.blue() - ink.blue()) < 12)
+                    return true;
+            }
+        return false;
+    };
+    auto *style = window.property("materialStyle").value<QObject *>();
+    auto *tokens = style ? style->property("tokens").value<QObject *>() : nullptr;
+    // Only the icon lies left of the given edge.
+    struct Expected { const char *name; const char *ink; int right; };
+    for (const auto &icon : {Expected{"comparison.fab.small", "primaryContainerForeground", 40},
+                             Expected{"comparison.chip.assist", "chipIconInk", 24},
+                             Expected{"comparison.list.selectable", "surfaceForeground", 40},
+                             Expected{"comparison.rail.collapsed", "surfaceVariantForeground", 56}}) {
+        auto *item = control(window, icon.name);
+        if (!item || !tokens)
+            continue;
+        reveal(item);
+        const auto message = QByteArray(icon.name) + " paints an icon without a color in the control's ink";
+        expect(paints(grabbed(item), tokens->property(icon.ink).value<QColor>(), icon.right), message.constData());
+    }
+
+    QTemporaryDir directory;
+    QFile picture(directory.filePath("blue.svg"));
+    expect(picture.open(QIODevice::WriteOnly)
+               && picture.write(R"(<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"><rect width="24" height="24" fill="#0000ff"/></svg>)") > 0,
+           "the native icon picture is written");
+    picture.close();
+    QQmlComponent component(&engine);
+    component.setData(R"(
+        import QtQuick
+        import Qt.labs.StyleKit as SK
+        import Qavsi.Material3.Style
+        SK.Button {
+            id: button
+            display: SK.Button.IconOnly
+            SK.StyleVariation.variations: ["fabSmall"]
+            contentItem: Material3ButtonContent { control: button }
+        }
+    )", QUrl());
+    const std::unique_ptr<QObject> created(component.create());
+    auto *button = qobject_cast<QQuickItem *>(created.get());
+    expect(button, "a button with a native icon is created");
+    if (!button || !tokens)
+        return;
+    button->setParentItem(window.contentItem());
+    const auto write = [&](const char *name, const QVariant &value) {
+        return QQmlProperty::write(button, QString::fromLatin1(name), value, qmlContext(button));
+    };
+    write("icon.source", QUrl::fromLocalFile(picture.fileName()));
+    QTest::qWait(50);
+    expect(paints(grabbed(button), tokens->property("primaryContainerForeground").value<QColor>(), 40),
+           "a native icon without a color takes the control's ink");
+    write("icon.color", QColor(Qt::red));
+    expect(paints(grabbed(button), Qt::red, 40), "a native icon keeps the caller's color");
+    write("icon.color", QColor(Qt::transparent));
+    expect(paints(grabbed(button), Qt::blue, 40), "a transparent icon.color keeps the picture's own colors");
 }
 
 void checkActionMenu(QQuickWindow &window)
@@ -1490,6 +1576,7 @@ int checkComparison(QQmlApplicationEngine &engine, QQuickWindow &window)
     checkFab(window);
     checkTextButtonPointerFocus(window);
     checkButtonColorRoles(window);
+    checkIconColors(engine, window);
     checkActionMenu(window);
     checkMenu(window);
     expect(checkInlineDatePicker(window) == 0, "inline date picker public behavior");

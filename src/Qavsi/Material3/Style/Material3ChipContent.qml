@@ -38,7 +38,9 @@ Item {
     readonly property color color: reader.text.color
     readonly property color defaultIconColor: !control.enabled ? tokens.disabledLabel
         : selected ? color : kind === "assist" || kind === "suggestion" ? tokens.chipIconInk : color
-    readonly property color iconColor: control.icon.color === color ? defaultIconColor : control.icon.color
+    // Since Qt 6.12.1 an icon.color nobody set is transparent; before, the control filled in its text color.
+    readonly property color iconColor: control.icon.color.a === 0 || control.icon.color === color
+        ? defaultIconColor : control.icon.color
     readonly property real leadingCorrection: kind === "dismiss" ? 0
         : (tokens.chipIconPadding - tokens.chipPadding) * (customLeading ? 1 : filter ? paddingProgress : hasIcon ? 1 : 0)
     readonly property real trailingCorrection: trailingVisible ? tokens.chipIconPadding - tokens.chipPadding : 0

@@ -19,6 +19,8 @@ Item {
     readonly property real iconSlotHeight: barItem ? parameters.tokens.navigationBarIndicatorHeight : iconSize
     readonly property real labelSpacing: barItem && showIcon && showText ? control.spacing : 0
     readonly property color color: barItem ? reader.text.second.color : reader.text.color
+    // Since Qt 6.12.1 an icon.color nobody set is transparent; before, the control filled in its text color.
+    readonly property color iconInk: control.icon.color.a > 0 ? control.icon.color : reader.text.color
 
     implicitWidth: Math.max(showIcon ? iconSlotWidth : 0, showText ? Math.ceil(label.implicitWidth) : 0)
     implicitHeight: (showIcon ? iconSlotHeight : 0) + labelSpacing + (showText ? label.implicitHeight : 0)
@@ -55,7 +57,7 @@ Item {
                 name: root.control.icon.name
                 source: root.control.icon.source
                 size: root.iconSize
-                color: root.control.icon.color
+                color: root.iconInk
                 filled: root.control.checked
                 appearance: root.parameters?.iconAppearance ?? null
                 Accessible.ignored: true
@@ -68,7 +70,7 @@ Item {
             icon: root.control.icon
             display: T.AbstractButton.IconOnly
             font: root.control.font
-            color: root.control.icon.color
+            defaultIconColor: root.reader.text.color
             mirrored: root.control.mirrored
             Accessible.ignored: true
         }

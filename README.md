@@ -113,7 +113,7 @@ Default Small 24/24 px insets, idle radius 20 / pressed radius 8 kullanır. Önc
 16 px Small padding ilk prototipin tarihsel sözleşmesidir. Google MDC-Android
 1.13.0 semantik renkleri, Label Large, native font satır kutusu ve dikey padding 10
 korunur; karşılaştırmanın seed/scheme eşlemesi Theme üzerinden açıkça yapılır.
-FAB Small/Normal/Large köşeleri 4/16/28, Extended köşesi 16'dır. Extended leading
+FAB Small/Normal/Large köşeleri 12/16/28, Extended köşesi 16'dır. Extended leading
 ikonla 16 / text-only 20, trailing 20 ve gap 12 kullanır; RTL bu mantıksal inset'leri
 çevirir. Tam ölçü tablosu [DESIGN.md](DESIGN.md) içindedir.
 
