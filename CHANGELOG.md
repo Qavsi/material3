@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Give `fabSmall` Material 3's medium corner, 12 px instead of 4 px.
+
 - Add the button variations `ghostNeutral` for a quiet action, and `ghostError` and
   `filledError` for actions that destroy work. They use the existing Theme roles.
 

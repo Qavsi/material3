@@ -84,7 +84,7 @@ QtObject {
         Material3ConnectedButtonVariation { name: "connectedIconTrailing"; sourceStyle: registrations.sourceStyle; tokens: registrations.tokens; metrics: ConnectedRecipe.small; iconGeometry: true; horizontalPadding: 0; trailing: true },
         Material3SplitButtonVariation { name: "splitLeading"; sourceStyle: registrations.sourceStyle; tokens: registrations.tokens; metrics: SplitRecipe.small; leading: true },
         Material3SplitButtonVariation { name: "splitTrailing"; sourceStyle: registrations.sourceStyle; tokens: registrations.tokens; metrics: SplitRecipe.small; trailing: true },
-        Material3FabVariation { name: "fabSmall"; sourceStyle: registrations.sourceStyle; tokens: registrations.tokens; minimumHeight: FabRecipe.smallHeight; cornerRadius: tokens.radiusExtraSmall },
+        Material3FabVariation { name: "fabSmall"; sourceStyle: registrations.sourceStyle; tokens: registrations.tokens; minimumHeight: FabRecipe.smallHeight; cornerRadius: tokens.radiusMedium },
         Material3FabVariation { name: "fab"; sourceStyle: registrations.sourceStyle; tokens: registrations.tokens },
         Material3FabVariation { name: "fabLarge"; sourceStyle: registrations.sourceStyle; tokens: registrations.tokens; minimumHeight: FabRecipe.largeHeight; minimumIconSize: FabRecipe.largeIconSize; cornerRadius: tokens.radiusExtraLarge },
         Material3FabVariation { name: "fabExtended"; sourceStyle: registrations.sourceStyle; tokens: registrations.tokens; expanded: true },

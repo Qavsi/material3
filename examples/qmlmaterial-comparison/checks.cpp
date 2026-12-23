@@ -1035,8 +1035,25 @@ void checkSelection(QQuickWindow &window)
     }
 }
 
+QImage grabbed(QQuickItem *item)
+{
+    const auto capture = item->grabToImage();
+    return capture && QTest::qWaitFor([&] { return !capture->image().isNull(); }) ? capture->image() : QImage();
+}
+
 void checkFab(QQuickWindow &window)
 {
+    if (auto *small = control(window, "comparison.fab.small")) {
+        reveal(small);
+        const auto image = grabbed(small);
+        const auto at = [&](int x, int y) {
+            const auto dpr = image.devicePixelRatio();
+            return image.pixelColor(qRound(x * dpr), qRound(y * dpr));
+        };
+        // Material 3 gives the small FAB a 12 px corner: (2, 2) is outside it, (5, 5) is inside.
+        expect(!image.isNull() && at(2, 2) != at(20, 5) && at(5, 5) == at(20, 5),
+               "the small FAB paints Material 3's medium corner");
+    }
     auto *fab = control(window, "comparison.fab.extended");
     if (!fab)
         return;

@@ -161,10 +161,13 @@ olarak aktarılır; aşağıdaki Badge sözleşmesine bakın.
 
 | FAB | Yükseklik | Corner radius | İkon |
 |---|---|---|---|
-| Small | 40 | 4 | 24 |
+| Small | 40 | 12 | 24 |
 | Normal | 56 | 16 | 24 |
 | Large | 96 | 28 | 36 |
 | Extended | 56 | 16 | 24 |
+
+Small köşesi Material 3'ün `corner-medium` değeridir (Material Web ve Compose);
+QmlMaterial referansındaki 4 px bilerek alınmaz.
 
 FAB köşeleri idle/hover/pressed/checked durumlarında aynı kalır. Extended minimum
 genişliği 80'dir: ikon varsa leading 16, text-only ise leading 20; trailing 20,
