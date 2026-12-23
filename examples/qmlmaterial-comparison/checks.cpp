@@ -209,8 +209,33 @@ void checkComboBox(QQuickWindow &window)
     basic->setWidth(oldBasicWidth);
     auto *lifecycleLoader = control(window, "comparison.combo.popupLifecycleLoader");
     if (lifecycleLoader) {
+        // Black text is only distinguishable from the theme's text color on a dark surface.
+        const auto originalDark = window.property("darkMode");
+        window.setProperty("darkMode", true);
+        // A Theme change refreshes every StyleReader and would hide a wrong first value.
+        QTest::qWait(300);
+        lifecycleLoader->setProperty("visible", true);
         lifecycleLoader->setProperty("active", true);
         auto *lifecycle = control(window, "comparison.combo.popupLifecycle");
+        if (lifecycle) {
+            reveal(lifecycle);
+            // The first frames still show the gallery before it made room for this control.
+            QTest::qWait(300);
+            auto *text = lifecycle->property("contentItem").value<QQuickItem *>();
+            const auto lightTextPainted = [&] {
+                const auto image = window.grabWindow();
+                const qreal dpr = image.devicePixelRatio();
+                const auto area = text->mapRectToScene(QRectF(0, 0, text->width(), text->height()));
+                const auto pixels = image.copy(QRectF(area.topLeft() * dpr, area.size() * dpr).toAlignedRect());
+                for (int y = 0; y < pixels.height(); ++y)
+                    for (int x = 0; x < pixels.width(); ++x)
+                        if (qGray(pixels.pixel(x, y)) > 160)
+                            return true;
+                return false;
+            };
+            expect(text && lightTextPainted(),
+                   "a ComboBox created after startup paints its text in the theme color");
+        }
         auto *stockPopup = lifecycle ? lifecycle->property("stockPopup").value<QObject *>() : nullptr;
         const bool installed = lifecycle && stockPopup && QTest::qWaitFor([&] {
             return lifecycle->property("popup").value<QObject *>() != stockPopup;
@@ -224,6 +249,8 @@ void checkComboBox(QQuickWindow &window)
                    && stockView && !stockView->property("model").isNull(),
                "returning from a caller popup to the saved stock popup restores its parent and model");
         lifecycleLoader->setProperty("active", false);
+        lifecycleLoader->setProperty("visible", false);
+        window.setProperty("darkMode", originalDark);
     }
     auto *editable = control(window, "comparison.combo.editable");
     if (editable) {

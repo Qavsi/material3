@@ -8,6 +8,9 @@ Item {
     required property T.ComboBox control
     required property TextInput editor
     required property Material3ComboBoxParameters parameters
+    // The reader does not announce its first values, so a color read before completion stays black.
+    property bool ready: false
+    Component.onCompleted: ready = true
     SK.StyleReader {
         id: reader
         controlType: Number(SK.StyleReader.ComboBox)
@@ -35,7 +38,7 @@ Item {
         anchors.fill: parent
         text: root.control.displayText
         font: root.control.font
-        color: reader.text.color
+        color: root.ready ? reader.text.color : root.parameters.tokens.transparent
         visible: !root.control.editable && colorBinding.when
         elide: Text.ElideRight
         maximumLineCount: 1
