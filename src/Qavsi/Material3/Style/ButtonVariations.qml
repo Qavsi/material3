@@ -32,6 +32,11 @@ QtObject {
         ButtonVariation { name: "filledTonal"; sourceStyle: root.sourceStyle; tokens: root.tokens; containerColor: tokens.secondaryContainer; contentColor: tokens.secondaryContainerForeground; checkedContainerColor: tokens.secondary; checkedContentColor: tokens.secondaryForeground },
         ButtonVariation { name: "outline"; sourceStyle: root.sourceStyle; tokens: root.tokens; containerColor: tokens.transparent; contentColor: tokens.primary; outlined: true },
         ButtonVariation { name: "ghost"; sourceStyle: root.sourceStyle; tokens: root.tokens; containerColor: tokens.transparent; contentColor: tokens.primary },
+        // A quiet action beside a filled one.
+        ButtonVariation { name: "ghostNeutral"; sourceStyle: root.sourceStyle; tokens: root.tokens; containerColor: tokens.transparent; contentColor: tokens.surfaceVariantForeground },
+        // Actions that destroy work.
+        ButtonVariation { name: "ghostError"; sourceStyle: root.sourceStyle; tokens: root.tokens; containerColor: tokens.transparent; contentColor: tokens.error },
+        ButtonVariation { name: "filledError"; sourceStyle: root.sourceStyle; tokens: root.tokens; containerColor: tokens.error; contentColor: tokens.errorForeground },
         ButtonVariation { name: "checkable"; sourceStyle: root.sourceStyle; tokens: root.tokens; containerColor: tokens.secondaryContainer; contentColor: tokens.secondaryContainerForeground },
         SK.StyleVariation { name: "iconOnly"; control.padding: 0; control.spacing: 0 },
         ButtonSizeVariation { name: "buttonExtraSmall"; sourceStyle: root.sourceStyle; tokens: root.tokens; paintHeight: ButtonRecipe.extraSmallHeight; minimumIconSize: ButtonRecipe.extraSmallIconSize; pressedRadius: tokens.radiusSmall; horizontalPadding: tokens.buttonExtraSmallPadding },

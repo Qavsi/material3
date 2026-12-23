@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Add the button variations `ghostNeutral` for a quiet action, and `ghostError` and
+  `filledError` for actions that destroy work. They use the existing Theme roles.
+
 - Add the `floatingToolBar` tool bar variation (own tone, extra large corners, shadow)
   and `square`, a square shape for buttons of any size.
 
