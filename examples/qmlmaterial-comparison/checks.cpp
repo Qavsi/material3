@@ -1081,6 +1081,37 @@ void checkTextButtonPointerFocus(QQuickWindow &window)
     }
 }
 
+void checkButtonColorRoles(QQuickWindow &window)
+{
+    struct Expected { const char *name; const char *ink; const char *surface; };
+    const auto previousDark = window.property("darkMode");
+    for (const bool dark : {false, true}) {
+        window.setProperty("darkMode", dark);
+        for (const auto &role : {Expected{"textNeutral", "surfaceVariantForeground", nullptr},
+                                 Expected{"textError", "error", nullptr},
+                                 Expected{"filledError", "errorForeground", "error"}}) {
+            auto *button = control(window, QStringLiteral("comparison.button.") + QLatin1String(role.name));
+            auto *gallery = control(window, QStringLiteral("comparison.actions"));
+            auto *tokens = gallery ? gallery->property("tokens").value<QObject *>() : nullptr;
+            auto *content = button ? button->property("contentItem").value<QQuickItem *>() : nullptr;
+            if (!tokens || !content) {
+                expect(false, "the gallery exposes the neutral and error buttons");
+                continue;
+            }
+            reveal(button);
+            expect(content->property("color").value<QColor>() == tokens->property(role.ink).value<QColor>(),
+                   "neutral and error buttons take their ink from the Theme role");
+            const auto capture = button->grabToImage();
+            const bool ready = capture && QTest::qWaitFor([&] { return !capture->image().isNull(); });
+            const auto side = ready ? capture->image().pixelColor(capture->image().width() / 12, capture->image().height() / 2)
+                                    : QColor();
+            expect(ready && (role.surface ? side == tokens->property(role.surface).value<QColor>() : side.alpha() == 0),
+                   "a filled error button paints the error role and text buttons stay transparent");
+        }
+    }
+    window.setProperty("darkMode", previousDark);
+}
+
 void checkActionMenu(QQuickWindow &window)
 {
     auto *trigger = control(window, "comparison.menu.action.open");
@@ -1458,6 +1489,7 @@ int checkComparison(QQmlApplicationEngine &engine, QQuickWindow &window)
     expect(checkButtonGroupMotion(window) == 0, "button width motion preserves native selection, caller bindings and RTL");
     checkFab(window);
     checkTextButtonPointerFocus(window);
+    checkButtonColorRoles(window);
     checkActionMenu(window);
     checkMenu(window);
     expect(checkInlineDatePicker(window) == 0, "inline date picker public behavior");

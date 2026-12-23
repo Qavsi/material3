@@ -96,7 +96,7 @@ enabled, checked, text, icon ve display sahipliği native `SK.Button`’da kalı
 
 | Alt aile | Variation / içerik |
 |---|---|
-| Common | Filled (varsayılan), `elevated`, `filledTonal`, `outline`, `ghost` |
+| Common | Filled (varsayılan), `elevated`, `filledTonal`, `outline`, `ghost`; geri plandaki iş için `ghostNeutral`, veri silen iş için `ghostError` ve `filledError` |
 | Boyut | `buttonExtraSmall`, `buttonSmall`, `buttonMedium`, `buttonLarge`, `buttonExtraLarge` |
 | Icon | `iconStandard`, `iconFilled`, `iconTonal`, `iconOutlined`; toggle için `iconFilledCheckable`/`iconTonalCheckable`; XS–XL ve Narrow/Default/Wide; kare köşe için boyuttan önce `square` |
 | Joined | `connectedLeading/Middle/Trailing`, icon rolleri ve native ButtonGroup |

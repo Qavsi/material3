@@ -51,7 +51,10 @@ Column {
                 { key: "filled", label: qsTr("Filled"), variations: [] },
                 { key: "filledTonal", label: qsTr("FilledTonal"), variations: ["filledTonal"] },
                 { key: "outlined", label: qsTr("Outlined"), variations: ["outline"] },
-                { key: "text", label: qsTr("Text"), variations: ["ghost"] }
+                { key: "text", label: qsTr("Text"), variations: ["ghost"] },
+                { key: "textNeutral", label: qsTr("Neutral"), variations: ["ghostNeutral"] },
+                { key: "textError", label: qsTr("Error"), variations: ["ghostError"] },
+                { key: "filledError", label: qsTr("Filled error"), variations: ["filledError"] }
             ]
             delegate: RowLayout {
                 id: commonRow
