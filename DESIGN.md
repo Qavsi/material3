@@ -477,7 +477,10 @@ filled çizim isteği olarak aktarır. Core/provider StyleKit okumaz.
 Theme ikon görünümü wght400, opsz24, GRAD0 ve CurveRendering olarak açıkça
 aktarılır; Material provider software'da QtRendering'e düşer. Bu, önceki kullanıcı
 kararıdır; QCM'nin FAB'da LabelLarge/500 kullanmasıyla birebir ağırlık eşliği
-iddiası yoktur. Native icon.color (transparent dahil) korunur; ripple foreground
+iddiası yoktur. Caller'ın verdiği icon.color korunur; verilmemişse ikon kontrolün
+yazı rengini alır (Qt 6.12.1'den beri kontrol bunu icon.color'a kendisi yazmaz).
+Transparent yalnız native ikonda "resmin kendi renkleri" demektir; paketli ikon
+(`package:name`) transparent renkte de yazı rengini alır. Ripple foreground
 ayrı style text rolünden gelir. Bağımsız iconWidth/iconHeight verilirse font
 boyutu küçük kenara sığdırılır; caller'ın dikdörtgen slotu büyütülmez.
 
@@ -965,7 +968,8 @@ check indicators, submenu arrows, focus, keyboard activation and menu dismissal
 remain native. Glyph appearance follows Theme and the existing Qavsi.Icons provider.
 The helper defers its StyleReader until native control completion, as existing
 button backgrounds do for Qt 6.12. The menu delegate binds icon.color to that
-reader's color; native caller assignments retain ordinary binding ownership.
+reader's color on Qt 6.12.0. Qt 6.12.1 leaves an unset icon.color transparent, so
+the helper falls back to its own color; caller assignments keep binding ownership.
 The reference triggers retain flat:true: measured on Metal, their resting surface
 alpha is 0 and hovered state-layer alpha 20/255, matching Theme's 0.08 hover policy.
 FlatButton's Theme mapping explicitly suppresses inherited hover/focus/pressed

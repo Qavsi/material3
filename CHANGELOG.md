@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Paint icons whose `icon.color` is not set in the control's text color with Qt 6.12.1,
+  which no longer writes that color into `icon.color`. A packaged icon with a transparent
+  color now takes the text color too; a native icon still keeps the picture's own colors.
 - Give `fabSmall` Material 3's medium corner, 12 px instead of 4 px.
 
 - Add the button variations `ghostNeutral` for a quiet action, and `ghostError` and

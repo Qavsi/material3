@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: MIT
 
 pragma ComponentBehavior: Bound
+pragma ValueTypeBehavior: Copy
 import QtQuick
 import QtQuick.Layouts
 import QtQuick.Templates as T
@@ -19,6 +20,8 @@ Item {
     readonly property SmallButtonParameters parameters: reader.background.data as SmallButtonParameters
     readonly property Material3AdvancedButtonParameters advanced: parameters as Material3AdvancedButtonParameters
     readonly property color color: reader.text.color
+    // Since Qt 6.12.1 an icon.color nobody set is transparent; before, the control filled in its text color.
+    readonly property color iconInk: control.icon.color.a > 0 ? control.icon.color : color
     readonly property bool mirrorAlignment: control.mirrored && !(reader.text.alignment & Qt.AlignAbsolute)
     readonly property bool fab: parameters?.contentRole === "fab"
     readonly property bool selectedMark: advanced?.segmented === true && control.checked
@@ -179,7 +182,7 @@ Item {
                     name: root.control.icon.name
                     source: root.control.icon.source
                     size: Math.min(root.iconWidth, root.iconHeight)
-                    color: root.control.icon.color
+                    color: root.iconInk
                     filled: root.iconFilled
                     appearance: root.materialIconFill ? root.filledIconAppearance
                         : root.parameters?.iconAppearance ?? null
@@ -189,14 +192,14 @@ Item {
                 id: nativeIcon
                 // Keep Qt's native name/source handling for unpackaged QIcon consumers.
                 IconLabel {
-                    icon {
-                        name: root.control.icon.name
-                        source: root.control.icon.source
-                        color: root.control.icon.color
-                        cache: root.control.icon.cache
-                        width: root.iconWidth
-                        height: root.iconHeight
+                    // A copy of the whole icon still knows whether the caller set its color, transparent included.
+                    icon: {
+                        const sized = root.control.icon
+                        sized.width = root.iconWidth
+                        sized.height = root.iconHeight
+                        return sized
                     }
+                    defaultIconColor: root.color
                     display: T.AbstractButton.IconOnly
                     mirrored: root.control.mirrored
                     font: root.control.font

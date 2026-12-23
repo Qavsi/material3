@@ -1,4 +1,5 @@
 pragma ComponentBehavior: Bound
+pragma ValueTypeBehavior: Copy
 import QtQuick
 import QtQuick.Templates as T
 import QtQuick.Controls.impl
@@ -11,6 +12,8 @@ Item {
     readonly property SK.StyleReader reader: readerLoader.status === Loader.Ready ? readerLoader.item as SK.StyleReader : null
     readonly property Material3MenuParameters parameters: reader?.background.data as Material3MenuParameters
     readonly property color color: reader?.text.color ?? control.palette.buttonText
+    // Since Qt 6.12.1 an icon.color nobody set is transparent; before, the control filled in its text color.
+    readonly property color iconInk: control.icon.color.a > 0 ? control.icon.color : color
     property bool readerReady: false
     readonly property bool packaged: control.icon.name.indexOf(":") > 0
     readonly property bool showPackage: packaged && control.display !== T.AbstractButton.TextOnly
@@ -61,14 +64,16 @@ Item {
         bottomPadding: root.reader?.text.bottomPadding ?? 0
         leftPadding: root.reader?.text.leftPadding ?? 0
         rightPadding: root.reader?.text.rightPadding ?? 0
-        icon {
-            name: root.packaged ? "" : root.control.icon.name
-            source: root.packaged ? "" : root.control.icon.source
-            color: root.control.icon.color
-            width: root.control.icon.width
-            height: root.control.icon.height
-            cache: root.control.icon.cache
+        // A copy of the whole icon still knows whether the caller set its color, transparent included.
+        icon: {
+            const native = root.control.icon
+            if (root.packaged) {
+                native.name = ""
+                native.source = ""
+            }
+            return native
         }
+        defaultIconColor: root.color
         Accessible.ignored: true
     }
     AppIcon {
@@ -81,7 +86,7 @@ Item {
         name: root.control.icon.name
         source: root.control.icon.source
         size: Math.min(width, height)
-        color: root.control.icon.color
+        color: root.iconInk
         appearance: root.parameters?.iconAppearance ?? null
         Accessible.ignored: true
     }

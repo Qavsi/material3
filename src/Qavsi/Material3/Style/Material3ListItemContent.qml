@@ -21,6 +21,8 @@ Item {
     readonly property bool hasIcon: control.display !== T.AbstractButton.TextOnly
         && (control.icon.name.length > 0 || control.icon.source.toString().length > 0)
     readonly property color color: reader.text.color
+    // Since Qt 6.12.1 an icon.color nobody set is transparent; before, the control filled in its text color.
+    readonly property color iconInk: control.icon.color.a > 0 ? control.icon.color : color
     implicitWidth: row.implicitWidth
     implicitHeight: row.implicitHeight
     Accessible.ignored: true
@@ -51,7 +53,7 @@ Item {
             name: root.control.icon.name
             source: root.control.icon.source
             size: Math.min(root.iconWidth, root.iconHeight)
-            color: root.control.icon.color
+            color: root.iconInk
             Accessible.ignored: true
         }
         ColumnLayout {
