@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Leave no rows behind when a ComboBox is destroyed. They waited for `deleteLater`, and
+  StyleKit crashed on them when the application started another QML engine before that.
+
 - Paint icons whose `icon.color` is not set in the control's text color with Qt 6.12.1,
   which no longer writes that color into `icon.color`. A packaged icon with a transparent
   color now takes the text color too; a native icon still keeps the picture's own colors.

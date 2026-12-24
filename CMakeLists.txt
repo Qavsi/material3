@@ -80,4 +80,5 @@ option(QAVSI_MATERIAL3_BUILD_TESTS "Build focused kit contract tests" ${QAVSI_MA
 if(QAVSI_MATERIAL3_BUILD_TESTS)
     enable_testing()
     add_subdirectory(tests/material-colors)
+    add_subdirectory(tests/combobox-teardown)
 endif()

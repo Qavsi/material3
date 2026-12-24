@@ -15,6 +15,7 @@ Item {
     property TextInput originalEditor: null
     property bool ready: false
     property bool managesDelegate: false
+    property bool controlClosing: false
     readonly property Material3ComboBoxPopup materialPopup: popupLoader.item as Material3ComboBoxPopup
     Loader {
         id: popupLoader
@@ -78,6 +79,10 @@ Item {
     Component.onCompleted: Qt.callLater(root.install)
     Component.onDestruction: {
         root.ready = false
+        // Nothing to hand back to a control that goes away too. Filling its lists again would leave rows
+        // that wait for deleteLater, and StyleKit crashes on them when another engine starts before that.
+        if (root.controlClosing)
+            return
         if (root.materialPopup)
             root.materialPopup.releaseModel()
         const restoreOriginal = root.control.popup === root.materialPopup
@@ -88,6 +93,10 @@ Item {
             root.control.ComboBoxSupport.applyDelegate(root.originalDelegate)
         originalModelBinding.when = false
         root.restorePopupParent()
+    }
+    Connections {
+        target: root.control.Component
+        function onDestruction() { root.controlClosing = true }
     }
     Binding {
         id: originalModelBinding
