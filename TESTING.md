@@ -34,7 +34,7 @@ ctest --test-dir <build> -L theme --output-on-failure
 ```
 
 Both labels run offscreen/software, including a real rendered-output smoke.
-Use the relevant label after a control or Theme change. Run all three CTest
+Use the relevant label after a control or Theme change. Run all four CTest
 entries when both boundaries change. No unconditional Metal/pixel matrix is
 part of the default gate.
 
