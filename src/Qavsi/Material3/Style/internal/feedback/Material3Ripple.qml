@@ -17,11 +17,10 @@ Item {
     required property real stateOpacity
     property real cornerRadius: 0
     property real pressOpacity: tokens.rippleOpacity
-    property bool restartOnPress: false
     property string feedbackObjectName: "material3.small.feedback"
     readonly property bool hasPaintArea: Math.floor(width * Screen.devicePixelRatio) > 0
         && Math.floor(height * Screen.devicePixelRatio) > 0
-    readonly property bool rippleRunning: expansion.running || release.running || fade.running || noise.running
+    readonly property bool rippleRunning: expansion.running || fade.running
     readonly property bool rippleVisible: rippleOpacity > 0 || (feedbackEnabled && control.pressed)
     readonly property string feedbackRenderer: GraphicsInfo.api === GraphicsInfo.Metal && !shaderFailed
         ? "shader" : "painter"
@@ -32,45 +31,39 @@ Item {
     property string feedbackShaderLog: ""
     property point rippleOrigin: Qt.point(width / 2, height / 2)
     property real rippleProgress: 0
-    property real rippleOpacity: 0
-    property real ripplePhase: 0
-    property real stateLayerOpacity: stateOpacity
+    readonly property real rippleOpacity: pressOpacity * strength
+    property real centerProgress: 0
+    readonly property real ripplePhase: centerProgress * tokens.rippleExpansionDuration
+        / tokens.rippleNoiseDuration * tokens.rippleNoisePhase
+    readonly property point waveCenter: Qt.point(
+        Math.max(0, Math.min(width, rippleOrigin.x)) * (1 - centerProgress) + width * centerProgress / 2,
+        Math.max(0, Math.min(height, rippleOrigin.y)) * (1 - centerProgress) + height * centerProgress / 2)
+    // Cross-fade to the live hover/focus state without stacking two press layers.
+    readonly property real stateLayerOpacity: reduceMotion && control.pressed ? pressOpacity
+        : stateOpacity * (1 - strength)
+    property real strength: 0
     property bool pointerFocus: false
     Accessible.ignored: true
 
     function resetRipple(): void {
+        fadeIn.stop()
         expansion.stop()
-        release.stop()
         fade.stop()
+        strength = 0
         rippleProgress = 0
-        rippleOpacity = 0
-        ripplePhase = 0
-        stateLayerOpacity = Qt.binding(() => root.stateOpacity)
+        centerProgress = 0
     }
 
     function beginRipple(): void {
+        resetRipple()
         if (!feedbackEnabled)
             return
-        expansion.stop()
-        release.stop()
-        fade.stop()
         rippleOrigin = pointer.active
             ? mapFromItem(pointerArea, pointer.point.pressPosition.x, pointer.point.pressPosition.y)
             : Qt.point(width / 2, height / 2)
         pointerFocus = pointer.active
-        stateLayerOpacity = pressOpacity
-        if (reduceMotion) {
-            rippleProgress = 0
-            rippleOpacity = 0
-        } else {
-            // Buttons retain tail progress; MenuItem opts into the newer QCM restart policy.
-            if (restartOnPress) {
-                rippleProgress = 0
-                ripplePhase = 0
-            }
-            rippleOpacity = pressOpacity
-            if (restartOnPress && feedbackRenderer === "shader" && rippleOpacity > 0)
-                noise.restart()
+        if (!reduceMotion) {
+            fadeIn.start()
             expansion.start()
         }
     }
@@ -78,12 +71,12 @@ Item {
     function finishRipple(): void {
         if (reduceMotion || !feedbackEnabled) {
             resetRipple()
-        } else if (rippleOpacity > 0) {
-            expansion.stop()
-            release.restart()
+        } else if (expansion.running) {
+            // A quick tap reaches full opacity and finishes expanding before exit.
+            fadeIn.stop()
+            strength = 1
+        } else if (strength > 0) {
             fade.restart()
-        } else {
-            resetRipple()
         }
     }
 
@@ -94,10 +87,10 @@ Item {
             beginRipple()
     }
     onReduceMotionChanged: {
-        resetRipple()
-        if (feedbackEnabled && control.pressed) {
-            stateLayerOpacity = pressOpacity
-        }
+        if (control.pressed)
+            beginRipple()
+        else
+            resetRipple()
     }
     Component.onCompleted: {
         if (control.pressed)
@@ -115,10 +108,6 @@ Item {
             id: pointer
             target: null
             acceptedButtons: Qt.LeftButton
-            onPointChanged: {
-                if (active)
-                    root.rippleOrigin = root.mapFromItem(pointerArea, point.position.x, point.position.y)
-            }
             onActiveChanged: {
                 if (active) {
                     root.pointerFocus = true
@@ -145,52 +134,38 @@ Item {
         }
     }
 
-    NumberAnimation {
+    ParallelAnimation {
         id: expansion
-        target: root
-        property: "rippleProgress"
-        to: root.tokens.rippleHoldProgress
-        duration: root.tokens.rippleExpansionDuration
-        easing.type: Easing.OutCubic
+        NumberAnimation {
+            target: root
+            property: "rippleProgress"
+            to: root.tokens.rippleHoldProgress
+            duration: root.tokens.rippleExpansionDuration
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: [0.4, 0, 0.2, 1, 1, 1]
+        }
+        NumberAnimation {
+            target: root
+            property: "centerProgress"
+            to: 1
+            duration: root.tokens.rippleExpansionDuration
+        }
+        onFinished: if (!root.control.pressed) fade.start()
     }
     NumberAnimation {
-        id: release
+        id: fadeIn
         target: root
-        property: "rippleProgress"
+        property: "strength"
         to: 1
-        duration: root.tokens.rippleReleaseDuration
-        easing.type: Easing.OutCubic
-        onFinished: {
-            root.rippleProgress = 0
-            root.ripplePhase = 0
-        }
-    }
-    SequentialAnimation {
-        id: fade
-        onStopped: root.stateLayerOpacity = Qt.binding(() => root.stateOpacity)
-        NumberAnimation {
-            target: root
-            property: "stateLayerOpacity"
-            to: root.stateOpacity
-            duration: root.tokens.rippleFadeDuration
-        }
-        NumberAnimation {
-            target: root
-            property: "rippleOpacity"
-            to: 0
-            duration: root.tokens.rippleFadeDuration
-        }
+        duration: root.tokens.rippleFadeInDuration
     }
     NumberAnimation {
-        id: noise
+        id: fade
         target: root
-        property: "ripplePhase"
-        from: 0
-        to: root.tokens.rippleNoisePhase
-        duration: root.tokens.rippleNoiseDuration
-        loops: Animation.Infinite
-        running: root.feedbackRenderer === "shader" && root.feedbackEnabled
-            && !root.reduceMotion && root.rippleOpacity > 0
+        property: "strength"
+        to: 0
+        duration: root.tokens.rippleReleaseDuration
+        onFinished: root.rippleProgress = 0
     }
 
     Loader {
@@ -208,7 +183,7 @@ Item {
             property size size: Qt.size(width, height)
             property real cornerRadius: root.cornerRadius
             property vector4d cornerRadii: root.cornerRadii
-            property point rippleOrigin: root.rippleOrigin
+            property point rippleOrigin: root.waveCenter
             property real rippleProgress: root.rippleProgress
             property real rippleOpacity: root.rippleOpacity
             property real stateOpacity: root.stateLayerOpacity
@@ -233,7 +208,7 @@ Item {
             objectName: root.feedbackObjectName
             cornerRadius: root.cornerRadius
             cornerRadii: root.cornerRadii
-            rippleOrigin: root.rippleOrigin
+            rippleOrigin: root.waveCenter
             rippleProgress: root.rippleProgress
             rippleOpacity: root.rippleOpacity
             stateOpacity: root.stateLayerOpacity

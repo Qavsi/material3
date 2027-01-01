@@ -20,6 +20,42 @@ QtObject {
             disabled.background.color: root.tokens.textFieldDisabledFilledContainer
         }
     }
+    // Expressive filled tonal fields; inner connected corners use the kit's 4px shape token.
+    component ExpressiveFilledField: Material3TextFieldVariation {
+        id: field
+        property real topRadius: tokens.radiusMedium
+        property real bottomRadius: tokens.radiusMedium
+        filled: true
+        expressive: true
+        textField {
+            background {
+                color: field.tokens.surfaceContainer
+                border.color: field.tokens.transparent
+                topLeftRadius: field.topRadius
+                topRightRadius: field.topRadius
+                bottomLeftRadius: field.bottomRadius
+                bottomRightRadius: field.bottomRadius
+            }
+            focused.background.border.color: field.tokens.transparent
+            hovered.background.border.color: field.tokens.transparent
+            disabled.background.color: Qt.alpha(field.tokens.surfaceContainer, field.tokens.disabledContainerOpacity)
+        }
+    }
+    readonly property ExpressiveFilledField expressiveFilled: ExpressiveFilledField {
+        name: "textFieldExpressiveFilled"; sourceStyle: root.sourceStyle; tokens: root.tokens; metrics: root.tokens.textFieldMedium
+    }
+    readonly property ExpressiveFilledField connectedFirst: ExpressiveFilledField {
+        name: "textFieldConnectedFirst"; sourceStyle: root.sourceStyle; tokens: root.tokens; metrics: root.tokens.textFieldMedium
+        bottomRadius: tokens.radiusExtraSmall
+    }
+    readonly property ExpressiveFilledField connectedMiddle: ExpressiveFilledField {
+        name: "textFieldConnectedMiddle"; sourceStyle: root.sourceStyle; tokens: root.tokens; metrics: root.tokens.textFieldMedium
+        topRadius: tokens.radiusExtraSmall; bottomRadius: tokens.radiusExtraSmall
+    }
+    readonly property ExpressiveFilledField connectedLast: ExpressiveFilledField {
+        name: "textFieldConnectedLast"; sourceStyle: root.sourceStyle; tokens: root.tokens; metrics: root.tokens.textFieldMedium
+        topRadius: tokens.radiusExtraSmall
+    }
     readonly property Material3TextFieldVariation filledTextField: Material3TextFieldVariation {
         sourceStyle: root.sourceStyle
         tokens: root.tokens

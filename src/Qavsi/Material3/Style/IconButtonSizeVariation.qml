@@ -11,15 +11,10 @@ SK.StyleVariation {
     property real containerWidth: metrics.defaultWidth
     property real pressedRadius: tokens.radiusSmall
     property real checkedRadius: tokens.radiusMedium
-    // QmlMaterial's XS zero dimensions mean content-size plus an optical inset.
-    readonly property real opticalWidth: Math.max(containerWidth,
-        metrics.iconSize + tokens.spacingUnit * 2)
-    readonly property real opticalHeight: Math.max(metrics.containerHeight,
-        metrics.iconSize + tokens.spacingUnit * 2)
     readonly property real horizontalInset: Math.max(tokens.iconButtonInset,
-        (tokens.minimumTargetSize - opticalWidth) / 2)
+        (tokens.minimumTargetSize - containerWidth) / 2)
     readonly property real verticalInset: Math.max(tokens.iconButtonInset,
-        (tokens.minimumTargetSize - opticalHeight) / 2)
+        (tokens.minimumTargetSize - metrics.containerHeight) / 2)
     readonly property SmallButtonParameters parameters: SmallButtonParameters {
         tokens: root.tokens
         reduceMotion: root.sourceStyle.effectiveReducedMotion
@@ -30,13 +25,13 @@ SK.StyleVariation {
         padding: root.tokens.iconButtonPadding
         spacing: 0
         background {
-            width: root.opticalWidth
-            height: root.opticalHeight
+            width: root.containerWidth
+            height: root.metrics.containerHeight
             leftMargin: root.horizontalInset
             rightMargin: root.horizontalInset
             topMargin: root.verticalInset
             bottomMargin: root.verticalInset
-            radius: root.opticalHeight / 2
+            radius: root.metrics.containerHeight / 2
             data: root.parameters
         }
         pressed.background.radius: root.pressedRadius

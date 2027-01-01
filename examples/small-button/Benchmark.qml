@@ -10,21 +10,14 @@ Window {
     required property int itemCount
     readonly property Material3Theme tokens: Material3Theme {}
     property real phase: 0
-    readonly property int cycleDuration: tokens.rippleExpansionDuration
-        + Math.max(tokens.rippleReleaseDuration, tokens.rippleFadeDuration * 2)
+    readonly property int cycleDuration: tokens.rippleExpansionDuration + tokens.rippleReleaseDuration
     readonly property real elapsed: phase * cycleDuration
     readonly property real releaseElapsed: Math.max(0, elapsed - tokens.rippleExpansionDuration)
-    readonly property real progress: elapsed <= tokens.rippleExpansionDuration
-        ? tokens.rippleHoldProgress * (1 - Math.pow(1 - elapsed / tokens.rippleExpansionDuration, 3))
-        : tokens.rippleHoldProgress + (1 - tokens.rippleHoldProgress)
-            * (1 - Math.pow(1 - Math.min(1, releaseElapsed / tokens.rippleReleaseDuration), 3))
-    readonly property real pulse: phase === 0 ? 0 : releaseElapsed <= tokens.rippleFadeDuration
-        ? tokens.rippleOpacity
-        : tokens.rippleOpacity * (1 - Math.min(1,
-            (releaseElapsed - tokens.rippleFadeDuration) / tokens.rippleFadeDuration))
-    readonly property real stateLayerOpacity: phase === 0 ? 0
-        : tokens.rippleOpacity + (tokens.hoverOpacity - tokens.rippleOpacity)
-            * Math.min(1, releaseElapsed / tokens.rippleFadeDuration)
+    readonly property real progress: Math.min(1, elapsed / tokens.rippleExpansionDuration)
+    readonly property real strength: Math.min(1, elapsed / tokens.rippleFadeInDuration)
+        * (1 - releaseElapsed / tokens.rippleReleaseDuration)
+    readonly property real pulse: tokens.rippleOpacity * strength
+    readonly property real stateLayerOpacity: phase === 0 ? 0 : tokens.hoverOpacity * (1 - strength)
     readonly property real noisePhase: usePainter ? 0 : elapsed / tokens.rippleNoiseDuration * tokens.rippleNoisePhase
     width: 1640
     height: 1000
@@ -66,7 +59,7 @@ Window {
                 MaterialButtonFeedback {
                     objectName: "benchmarkPainter"
                     cornerRadius: cell.radius
-                    rippleOrigin: Qt.point(12, height / 2)
+                    rippleOrigin: Qt.point(12 + (width / 2 - 12) * root.progress, height / 2)
                     rippleProgress: root.progress
                     ripplePhase: root.noisePhase
                     sparkleColor: root.tokens.rippleSparkleColor
@@ -82,7 +75,7 @@ Window {
                     property size size: Qt.size(width, height)
                     property real cornerRadius: cell.radius
                     property vector4d cornerRadii: Qt.vector4d(cell.radius, cell.radius, cell.radius, cell.radius)
-                    property point rippleOrigin: Qt.point(12, height / 2)
+                    property point rippleOrigin: Qt.point(12 + (width / 2 - 12) * root.progress, height / 2)
                     property real rippleProgress: root.progress
                     property real ripplePhase: root.noisePhase
                     property color sparkleColor: root.tokens.rippleSparkleColor

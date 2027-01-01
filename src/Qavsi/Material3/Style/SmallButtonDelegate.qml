@@ -5,6 +5,9 @@ QtObject {
     readonly property Component shadow: Component {
         SmallButtonShadow { }
     }
+    readonly property Component filledShadow: Component {
+        SmallButtonShadow { hoverOnly: true }
+    }
     readonly property Component background: Component {
         SmallButtonBackground { }
     }

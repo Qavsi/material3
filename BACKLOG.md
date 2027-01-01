@@ -21,7 +21,7 @@ Input-family investigations (not confirmed defects):
 | ID | Area | Follow-up |
 |---|---|---|
 | RANGE-001 | Minimum span | Native Qt RangeSlider has no pre-accept minimum-span validator. The discrete example is20/80 initially, not an enforced20 gap; do not correct caller values after acceptance. |
-| NAV-001 | Rail motion | Exact QCM spring/drag reveal parity and the SearchView overlay remain. Responsive rail/drawer, toolbar/search, selection and side sheet are implemented; current motion uses Theme-based Qt easing. Navigation creation retains its SDK-001 startup guard. |
+| NAV-001 | Rail motion | Exact QCM spring/drag reveal parity remains. Responsive rail/drawer, toolbar/search, native Material3SearchView, selection and side sheet are implemented; current motion uses Theme-based Qt easing. Navigation creation retains its SDK-001 startup guard. |
 
 | ID | Area | Follow-up |
 |---|---|---|

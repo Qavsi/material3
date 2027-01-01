@@ -76,7 +76,7 @@ SK.Theme {
         }
         background {
             width: Recipe.minimumWidth
-            height: root.tokens.smallHeight
+            height: Math.max(root.tokens.smallHeight, root.tokens.minimumTargetSize)
             radius: root.tokens.smallRadius
             margins: 0
             border.width: 0
@@ -84,17 +84,19 @@ SK.Theme {
             gradient: null
             shadow {
                 visible: false
+                delegate: root.sourceStyle.buttonDelegate.filledShadow
                 color: root.tokens.shadow
                 opacity: root.tokens.elevationContainerOpacity
             }
         }
         hovered.background.color: root.tokens.primary
+        hovered.background.shadow.visible: true
         focused.background.color: root.tokens.primary
         pressed.background.color: root.tokens.primary
         pressed.background.radius: root.tokens.radiusSmall
         checked.background.color: root.tokens.primary
         disabled {
-            background.color: root.tokens.disabledContainer
+            background.color: root.tokens.disabledButtonContainer
             text.color: root.tokens.disabledLabel
             background.shadow.visible: false
         }

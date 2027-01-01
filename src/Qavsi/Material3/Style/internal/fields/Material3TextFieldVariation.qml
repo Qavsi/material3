@@ -9,6 +9,7 @@ SK.StyleVariation {
     property Material3Theme tokens: sourceStyle.tokens
     required property var metrics
     property bool filled: false
+    property bool expressive: false
 
     textField {
         leftPadding: root.metrics.horizontalPadding
@@ -25,6 +26,7 @@ SK.StyleVariation {
                 reducedMotion: root.sourceStyle.effectiveReducedMotion
                 metrics: root.metrics
                 filled: root.filled
+                expressive: root.expressive
             }
         }
         hovered.background.border.color: root.tokens.surfaceForeground

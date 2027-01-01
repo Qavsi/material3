@@ -41,7 +41,7 @@ shows the locale date format below each editor. No alternate field style is adde
 The input calendar glyph opens the separate dialog; there is no extra dialog trigger. `checkInlineDatePicker` verifies public bounded requests and
 caller-owned binding updates. Existing dialog acceptance/cancellation checks remain.
 Rendering uses existing native materials, so software rendering and reduced motion
-retain the same behavior. A dedicated range dialog is outside this implementation.
+retain the same behavior. The dedicated range dialog below hosts the same inline picker.
 
 Calendar dialogs reuse the internal date-input editor without another calendar
 launcher. This shares parsing/validation while preventing recursive dialog creation.
@@ -55,3 +55,28 @@ come from the date bounds. Years use a virtualized 3-column GridView (312px,
 transparent/selected-tonal, disabled and feedback states in the StyleKit layer.
 Calendar arrows, PageUp/Down and Home/End move focus; Enter/Space select.
 The calendar body stays 312px tall across all three views.
+
+## Native date range dialog
+
+```qml
+Material3DateRangePickerDialog {
+    id: rangePicker
+    rangeStart: booking.startDate
+    rangeEnd: booking.endDate
+    minimumDate: booking.minimumDate
+    maximumDate: booking.maximumDate
+    onAcceptedRange: (start, end) => booking.setRange(start, end)
+}
+```
+
+The dialog hosts the existing inline range editor. Opening initializes an
+independent draft from the caller's dates; choosing a start or end date
+changes only the draft. The OK button is enabled only for an in-bounds,
+ordered complete range. Input mode validates live text rather than submitting
+the previous valid dates when the text is malformed. Cancel/Escape leave caller
+bindings unchanged, and reopening resets the initial draft. A successful accept
+emits a single range signal; the caller owns persistence. A decorative secondaryContainer band joins the selected days across continuous calendar rows, with primary endpoint circles and readable onSecondaryContainer ink. Qt 6.12's stock Button background does not propagate highlighted; the inline picker supplies the band without replacing native Button input or date selection. Range selection uses
+calendar days, not elapsed milliseconds. The dialog is a native Qt desktop
+dialog rather than a platform-specific full-screen mobile picker.
+
+Reference: [Material date picker guidelines](https://m3.material.io/components/date-pickers/guidelines).

@@ -112,21 +112,20 @@ void main()
     float progress = clamp(ubuf.rippleProgress, 0.0, 1.0);
     vec4 ripple = vec4(0.0);
     if (progress > 0.0 && ubuf.rippleOpacity > 0.0) {
-        vec2 touch = clamp(ubuf.rippleOrigin, vec2(0.0), ubuf.size);
-        vec2 center = mix(touch, ubuf.size * 0.5, min(progress * 2.0, 1.0));
-        float coverage = length(max(touch, ubuf.size - touch));
-        float fadeIn = subProgress(0.0, 0.13, progress);
-        float waveFade = min(fadeIn, 1.0 - subProgress(0.4, 1.0, progress));
-        vec4 wave = ubuf.rippleColor
-            * softCircle(point, center, coverage * progress, 1.0) * waveFade;
+        vec2 center = clamp(ubuf.rippleOrigin, vec2(0.0), ubuf.size);
+        float coverage = length(ubuf.size) * 0.5 + 8.0;
+        float radiusNow = mix(max(ubuf.size.x, ubuf.size.y) * 0.3, coverage, progress);
+        float distanceToWave = length(point - center) - radiusNow;
+        float aa = max(fwidth(distanceToWave), 0.0001);
+        vec4 wave = ubuf.rippleColor * (1.0 - smoothstep(-aa * 0.5, aa * 0.5, distanceToWave));
         float sparkleMix = 0.0;
-        float noiseFade = min(fadeIn, 1.0 - subProgress(0.4, 0.5, progress));
+        float noiseFade = 1.0 - subProgress(0.4, 0.8, progress);
         if (noiseFade > 0.0 && ubuf.sparkleColor.a > 0.0) {
             vec2 uv = point / ubuf.size;
             vec2 noiseScale = vec2(2.1) / ubuf.size;
             vec2 densityUv = uv - mod(uv, noiseScale);
             sparkleMix = sparkles(densityUv, ubuf.ripplePhase) * ubuf.sparkleColor.a
-                * softRing(point, center, coverage, progress) * noiseFade
+                * softRing(point, center, coverage, radiusNow / coverage) * noiseFade
                 * turbulence(uv, ubuf.ripplePhase);
         }
         // Qt color uniforms are already premultiplied. Preserve content alpha

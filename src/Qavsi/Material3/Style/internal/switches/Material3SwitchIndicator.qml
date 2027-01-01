@@ -119,9 +119,9 @@ Rectangle {
         cornerRadius: width / 2
         cornerRadii: Qt.vector4d(cornerRadius, cornerRadius, cornerRadius, cornerRadius)
         feedbackEnabled: root.feedbackEnabled
-        stateOpacity: root.control.hovered ? root.tokens.hoverOpacity : 0
+        stateOpacity: root.control.visualFocus ? root.tokens.interactionOpacity
+            : root.control.hovered ? root.tokens.hoverOpacity : 0
         pressOpacity: root.tokens.interactionOpacity
-        restartOnPress: true
         feedbackObjectName: "material3.switch.feedback"
     }
     Rectangle {

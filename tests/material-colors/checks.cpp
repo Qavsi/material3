@@ -3,6 +3,7 @@
 
 #include <QColor>
 #include <QFile>
+#include <QFont>
 #include <QGuiApplication>
 #include <QJsonArray>
 #include <QJsonDocument>
@@ -295,6 +296,85 @@ int main(int argc, char **argv)
     expect(!palette(theme.get(), roles).isEmpty(), QStringLiteral("destroying another engine leaves the surviving Theme usable"));
 
     checkSchemeToneSamples(engine);
+    // The public type scale must contain all five Material roles in three sizes.
+    auto baseline = create(engine, themeSource());
+    if (!baseline)
+        return 2;
+    for (const auto *role : {"rippleOpacity", "navigationRippleOpacity", "menuRippleOpacity", "interactionOpacity"})
+        expect(qAbs(baseline->property(role).toDouble() - 0.10) < 0.0001, QString::fromLatin1(role));
+    for (const auto *role : {"switchStateLayerDiameter", "checkBoxStateLayerDiameter", "radioStateLayerDiameter"})
+        expect(baseline->property(role).toInt() == 40, QString::fromLatin1(role));
+    expect(baseline->property("switchThumbPressedDiameter").toInt() == 28,
+           QStringLiteral("switch thumb stays inside the state layer"));
+    for (const bool dark : {false, true}) {
+        baseline->setProperty("dark", dark);
+        expect(color(baseline.get(), "checkBoxPressedStateLayer") == color(baseline.get(), "primary")
+                   && color(baseline.get(), "checkBoxSelectedPressedStateLayer") == color(baseline.get(), "surfaceForeground"),
+               QStringLiteral("CheckBox press uses the next selection's ink"));
+    }
+    baseline->setProperty("dark", false);
+    struct TypeMetric { const char *role; int size; int lineHeight; QFont::Weight weight; double tracking; };
+    const TypeMetric scale[] = {
+        {"displayLarge", 57, 64, QFont::Normal, -0.25},
+        {"displayMedium", 45, 52, QFont::Normal, 0},
+        {"displaySmall", 36, 44, QFont::Normal, 0},
+        {"headlineLarge", 32, 40, QFont::Normal, 0},
+        {"headlineMedium", 28, 36, QFont::Normal, 0},
+        {"headlineSmall", 24, 32, QFont::Normal, 0},
+        {"titleLarge", 22, 28, QFont::Normal, 0},
+        {"titleMedium", 16, 24, QFont::Medium, 0.15},
+        {"titleSmall", 14, 20, QFont::Medium, 0.1},
+        {"bodyLarge", 16, 24, QFont::Normal, 0.5},
+        {"bodyMedium", 14, 20, QFont::Normal, 0.25},
+        {"bodySmall", 12, 16, QFont::Normal, 0.4},
+        {"labelLarge", 14, 20, QFont::Medium, 0.1},
+        {"labelMedium", 12, 16, QFont::Medium, 0.5},
+        {"labelSmall", 11, 16, QFont::Medium, 0.5},
+    };
+    baseline->setProperty("fontFamily", QStringLiteral("Test family"));
+    for (const auto &metric : scale) {
+        const auto font = baseline->property(metric.role).value<QFont>();
+        const auto lineHeightName = QByteArray(metric.role) + "LineHeight";
+        expect(font.pixelSize() == metric.size && font.weight() == metric.weight
+                   && qAbs(font.letterSpacing() - metric.tracking) < 0.01
+                   && font.family() == QStringLiteral("Test family")
+                   && baseline->property(lineHeightName.constData()).toInt() == metric.lineHeight,
+               QStringLiteral("Material type scale: %1").arg(QString::fromLatin1(metric.role)));
+    }
+    const QMap<QByteArray, QString> fixedColors{
+        {"primaryFixed", "#eaddff"}, {"primaryFixedDim", "#d0bcff"},
+        {"primaryFixedForeground", "#21005d"}, {"primaryFixedVariantForeground", "#4f378b"},
+        {"secondaryFixed", "#e8def8"}, {"secondaryFixedDim", "#ccc2dc"},
+        {"secondaryFixedForeground", "#1d192b"}, {"secondaryFixedVariantForeground", "#4a4458"},
+        {"tertiaryFixed", "#ffd8e4"}, {"tertiaryFixedDim", "#efb8c8"},
+        {"tertiaryFixedForeground", "#31111d"}, {"tertiaryFixedVariantForeground", "#633b48"},
+    };
+    for (const bool dark : {false, true}) {
+        baseline->setProperty("dark", dark);
+        for (auto it = fixedColors.cbegin(); it != fixedColors.cend(); ++it)
+            expect(color(baseline.get(), it.key().constData()) == QColor(it.value()),
+                   QStringLiteral("fixed static role in both modes: %1").arg(QString::fromLatin1(it.key())));
+    }
+    baseline->setProperty("dynamicColors", true);
+    baseline->setProperty("seedColor", QColor("#006875"));
+    baseline->setProperty("dark", false);
+    auto *scheme = baseline->property("colorScheme").value<QObject *>();
+    const auto lightFixed = scheme->property("colors").toMap();
+    baseline->setProperty("dark", true);
+    const auto darkFixed = scheme->property("colors").toMap();
+    for (auto it = fixedColors.cbegin(); it != fixedColors.cend(); ++it) {
+        const auto name = QString::fromLatin1(it.key());
+        expect(lightFixed.value(name).value<QColor>().isValid()
+                   && darkFixed.value(name).value<QColor>().isValid()
+                   && color(baseline.get(), it.key().constData()) == darkFixed.value(name).value<QColor>(),
+               QStringLiteral("dynamic fixed role is exposed through Theme: %1").arg(name));
+    }
+    const auto generated = color(baseline.get(), "primaryFixed");
+    baseline->setProperty("seedColor", QColor("#e80a26"));
+    expect(generated.isValid() && color(baseline.get(), "primaryFixed").isValid()
+               && color(baseline.get(), "primaryFixed") != generated,
+           QStringLiteral("fixed roles react to changes in the dynamic seed"));
+
 
     expect(warnings.isEmpty(), QStringLiteral("no QML warnings during dynamic color transitions"));
     qInfo() << "Material colors:" << "assertions" << assertions << "failures" << failures;

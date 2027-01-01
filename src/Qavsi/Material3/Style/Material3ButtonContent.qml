@@ -60,6 +60,7 @@ Item {
     property real iconRotation: splitTrailing && control.highlighted ? 180 : 0
     property real iconOffset: splitTrailing && control.highlighted ? advanced?.splitMetrics?.opticalOffset ?? 0 : 0
     property real contentOffset: advanced ? advanced.contentOffsetFor(control) : parameters?.contentOffset ?? 0
+    property font labelFont: parameters?.useLabelFont ? parameters.labelFont : control.font
     readonly property real collapsedExtent: Math.max(parameters?.paintHeight ?? 0, iconWidth, iconHeight)
     readonly property real expandedExtent: Math.max(collapsedExtent, advanced?.minimumExpandedWidth ?? 0,
         Math.ceil(label.implicitWidth) + (showIcon ? iconWidth + control.spacing : 0)
@@ -202,7 +203,7 @@ Item {
                     defaultIconColor: root.color
                     display: T.AbstractButton.IconOnly
                     mirrored: root.control.mirrored
-                    font: root.control.font
+                    font: root.labelFont
                     color: root.color
                     Accessible.ignored: true
                 }
@@ -243,7 +244,7 @@ Item {
             Layout.preferredWidth: Math.ceil(label.implicitWidth * (root.fab ? root.expansionProgress : 1))
             Layout.maximumWidth: root.fab ? Math.ceil(label.implicitWidth * root.expansionProgress) : Number.POSITIVE_INFINITY
             text: root.control.text
-            font: root.control.font
+            font: root.labelFont
             color: root.color
             textFormat: Text.PlainText
             elide: root.parameters?.contentRole === "fabMenuAction" ? Text.ElideNone : Text.ElideRight

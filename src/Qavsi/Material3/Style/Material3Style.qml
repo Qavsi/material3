@@ -244,6 +244,7 @@ SK.Style {
             data: SmallButtonParameters {
                 tokens: root.tokens
                 reduceMotion: root.effectiveReducedMotion
+                paintHeight: tokens.touchDensity ? tokens.smallHeight : 0
             }
             delegate: root.buttonDelegate.background
             shadow.delegate: root.buttonDelegate.shadow
@@ -438,8 +439,8 @@ SK.Style {
         }
         // Native Switch derives its natural width from the hidden background.
         background {
-            width: root.tokens.switchTrackWidth
-            height: root.tokens.switchTrackHeight
+            width: Math.max(root.tokens.switchTrackWidth, root.tokens.touchDensity ? root.tokens.minimumTargetSize : 0)
+            height: Math.max(root.tokens.switchTrackHeight, root.tokens.touchDensity ? root.tokens.minimumTargetSize : 0)
             visible: false
             margins: 0
             shadow.visible: false
@@ -472,6 +473,56 @@ SK.Style {
             indicator.color: root.tokens.switchDisabledTrack
             indicator.border.color: Qt.alpha(root.tokens.outline, root.tokens.disabledContainerOpacity)
             checked.indicator.color: root.tokens.switchDisabledTrack
+        }
+    }
+
+    // Both native separator types use the decorative outlineVariant role.
+    // ToolSeparator supplies orientation; layout owns the length.
+    menuSeparator {
+        leftPadding: 0
+        rightPadding: 0
+        topPadding: root.tokens.menuDividerPadding
+        bottomPadding: root.tokens.menuDividerPadding
+        background { visible: false; width: 0; height: 0; margins: 0 }
+        indicator {
+            visible: true
+            opacity: 1
+            width: root.tokens.dividerThickness
+            height: root.tokens.dividerThickness
+            fillWidth: true
+            fillHeight: false
+            alignment: Qt.AlignCenter
+            margins: 0
+            radius: 0
+            color: root.tokens.outlineVariant
+            border.width: 0
+            gradient: null
+            shadow.visible: false
+            foreground.visible: false
+        }
+    }
+    toolSeparator {
+        padding: 0
+        background { visible: false; width: 0; height: 0; margins: 0 }
+        indicator {
+            visible: true
+            opacity: 1
+            width: root.tokens.dividerThickness
+            height: root.tokens.dividerThickness
+            fillWidth: true
+            fillHeight: false
+            alignment: Qt.AlignCenter
+            margins: 0
+            radius: 0
+            color: root.tokens.outlineVariant
+            border.width: 0
+            gradient: null
+            shadow.visible: false
+            foreground.visible: false
+        }
+        vertical {
+            indicator.fillWidth: false
+            indicator.fillHeight: true
         }
     }
 

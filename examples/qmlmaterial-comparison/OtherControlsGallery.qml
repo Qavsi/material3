@@ -65,6 +65,97 @@ Column {
     }
     DemoCard {
         width: parent.width
+        title: qsTr("Dividers and docked toolbar")
+        tokens: root.tokens
+        ColumnLayout {
+            width: parent.width
+            SK.Label { text: qsTr("Full-width divider") }
+            SK.ToolSeparator {
+                objectName: "comparison.divider.full"
+                orientation: Qt.Horizontal
+                Layout.fillWidth: true
+            }
+            SK.Label { text: qsTr("Inset divider") }
+            SK.ToolSeparator {
+                objectName: "comparison.divider.inset"
+                orientation: Qt.Horizontal
+                Layout.fillWidth: true
+                SK.StyleVariation.variations: ["insetDivider"]
+            }
+            SK.MenuSeparator {
+                objectName: "comparison.divider.menu"
+                Layout.fillWidth: true
+            }
+            SK.ToolBar {
+                objectName: "comparison.toolbar.docked"
+                Layout.fillWidth: true
+                SK.StyleVariation.variations: ["dockedToolBar"]
+                RowLayout {
+                    anchors.fill: parent
+                    spacing: root.tokens.spacingSmall
+                    SK.Button { text: qsTr("Edit"); SK.StyleVariation.variations: ["ghost"] }
+                    SK.ToolSeparator {
+                        objectName: "comparison.divider.vertical"
+                        orientation: Qt.Vertical
+                        Layout.fillHeight: true
+                    }
+                    SK.Button { text: qsTr("Preview"); SK.StyleVariation.variations: ["ghost"] }
+                    Item { Layout.fillWidth: true }
+                }
+            }
+        }
+    }
+    component ToolbarIcon: SK.Button {
+        id: action
+        required property string symbol
+        icon.name: "material:" + symbol
+        display: SK.Button.IconOnly
+        Accessible.name: symbol
+        SK.StyleVariation.variations: ["toolBarAction"]
+        contentItem: Material3ButtonContent { control: action }
+    }
+    DemoCard {
+        width: parent.width
+        title: qsTr("Floating toolbar · standard and vibrant raised FAB")
+        tokens: root.tokens
+        ColumnLayout {
+            width: parent.width
+            RowLayout {
+                Layout.alignment: Qt.AlignHCenter
+                SK.ToolBar {
+                    id: standardBar
+                    SK.StyleVariation.variations: ["floatingToolBar"]
+                    RowLayout {
+                        anchors.fill: parent
+                        spacing: standardBar.spacing
+                        ToolbarIcon { symbol: "videocam_off" }
+                        ToolbarIcon { symbol: "mic" }
+                        ToolbarIcon { symbol: "back_hand"; checkable: true; checked: true }
+                        ToolbarIcon { symbol: "more_vert" }
+                    }
+                }
+                ToolbarIcon { symbol: "add"; SK.StyleVariation.variations: ["toolBarFab"] }
+            }
+            RowLayout {
+                Layout.alignment: Qt.AlignHCenter
+                SK.ToolBar {
+                    id: vibrantBar
+                    SK.StyleVariation.variations: ["floatingToolBarVibrant"]
+                    RowLayout {
+                        anchors.fill: parent
+                        spacing: vibrantBar.spacing
+                        ToolbarIcon { symbol: "search"; SK.StyleVariation.variations: ["toolBarActionVibrant"] }
+                        ToolbarIcon { symbol: "archive"; SK.StyleVariation.variations: ["toolBarActionVibrant"] }
+                        ToolbarIcon { symbol: "format_bold"; checkable: true; checked: true; SK.StyleVariation.variations: ["toolBarActionVibrant"] }
+                        ToolbarIcon { symbol: "more_vert"; SK.StyleVariation.variations: ["toolBarActionVibrant"] }
+                    }
+                }
+                ToolbarIcon { symbol: "add"; SK.StyleVariation.variations: ["toolBarFabVibrantRaised"] }
+            }
+        }
+    }
+    DemoCard {
+        width: parent.width
         title: qsTr("Bottom sheets")
         tokens: root.tokens
         RowLayout {

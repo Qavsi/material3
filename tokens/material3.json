@@ -234,27 +234,27 @@
         }
       },
       "iconButton": {
-        "$description": "QmlMaterial icon-button optical size/width modes. Extra-small zero geometry uses content plus Material3Theme inset. Material3Theme owns minimum touch targets, semantic corners, palette and motion.",
+        "$description": "Material 3 icon button optical sizes and widths. Material3Theme owns minimum touch targets, semantic corners, palette and motion.",
         "extraSmall": {
           "containerHeight": {
             "$type": "dimension",
-            "$value": 0
+            "$value": 32
           },
           "defaultWidth": {
             "$type": "dimension",
-            "$value": 0
+            "$value": 32
           },
           "narrowWidth": {
             "$type": "dimension",
-            "$value": 0
+            "$value": 28
           },
           "wideWidth": {
             "$type": "dimension",
-            "$value": 0
+            "$value": 40
           },
           "iconSize": {
             "$type": "dimension",
-            "$value": 22
+            "$value": 20
           }
         },
         "small": {

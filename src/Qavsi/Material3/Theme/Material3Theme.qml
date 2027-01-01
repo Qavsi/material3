@@ -67,6 +67,20 @@ QtObject {
     property color outline: root.dynamicColors ? root.colorScheme.colors.outline : (dark ? "#938f99" : "#79747e")
     property color outlineVariant: root.dynamicColors ? root.colorScheme.colors.outlineVariant : (dark ? "#49454f" : "#cac4d0")
     property color shadow: root.dynamicColors ? root.colorScheme.colors.shadow : ("#000000")
+
+    // Fixed roles keep the same static colors in light and dark; MCU resolves dynamic roles.
+    property color primaryFixed: root.dynamicColors ? root.colorScheme.colors.primaryFixed : "#eaddff"
+    property color primaryFixedDim: root.dynamicColors ? root.colorScheme.colors.primaryFixedDim : "#d0bcff"
+    property color primaryFixedForeground: root.dynamicColors ? root.colorScheme.colors.primaryFixedForeground : "#21005d"
+    property color primaryFixedVariantForeground: root.dynamicColors ? root.colorScheme.colors.primaryFixedVariantForeground : "#4f378b"
+    property color secondaryFixed: root.dynamicColors ? root.colorScheme.colors.secondaryFixed : "#e8def8"
+    property color secondaryFixedDim: root.dynamicColors ? root.colorScheme.colors.secondaryFixedDim : "#ccc2dc"
+    property color secondaryFixedForeground: root.dynamicColors ? root.colorScheme.colors.secondaryFixedForeground : "#1d192b"
+    property color secondaryFixedVariantForeground: root.dynamicColors ? root.colorScheme.colors.secondaryFixedVariantForeground : "#4a4458"
+    property color tertiaryFixed: root.dynamicColors ? root.colorScheme.colors.tertiaryFixed : "#ffd8e4"
+    property color tertiaryFixedDim: root.dynamicColors ? root.colorScheme.colors.tertiaryFixedDim : "#efb8c8"
+    property color tertiaryFixedForeground: root.dynamicColors ? root.colorScheme.colors.tertiaryFixedForeground : "#31111d"
+    property color tertiaryFixedVariantForeground: root.dynamicColors ? root.colorScheme.colors.tertiaryFixedVariantForeground : "#633b48"
     readonly property color transparent: Qt.rgba(0, 0, 0, 0)
 
     readonly property real spacingUnit: 4
@@ -185,7 +199,9 @@ QtObject {
     readonly property real scrollBarTrackOpacity: 0.12
     readonly property int scrollBarFadeDuration: 250
     readonly property int scrollBarRetentionDuration: 2450
-    readonly property real minimumTargetSize: 40
+    // Desktop remains compact; touch mode opts in to the 48dp minimum.
+    property bool touchDensity: false
+    readonly property real minimumTargetSize: touchDensity ? 48 : 40
     readonly property real iconButtonInset: spacingUnit
     readonly property real iconButtonPadding: spacingSmall
     readonly property real buttonExtraSmallPadding: 16
@@ -336,8 +352,10 @@ QtObject {
     readonly property real checkBoxHorizontalPadding: spacingSmall
     readonly property real checkBoxVerticalPadding: 15
     readonly property real checkBoxSpacing: spacingSmall
-    readonly property real checkBoxMinimumWidth: checkBoxIndicatorSize + 2 * checkBoxHorizontalPadding + checkBoxSpacing
-    readonly property real checkBoxMinimumHeight: checkBoxIndicatorSize + 2 * checkBoxVerticalPadding
+    readonly property real checkBoxMinimumWidth: Math.max(touchDensity ? minimumTargetSize : 0,
+        checkBoxIndicatorSize + 2 * checkBoxHorizontalPadding + checkBoxSpacing)
+    readonly property real checkBoxMinimumHeight: Math.max(touchDensity ? minimumTargetSize : 0,
+        checkBoxIndicatorSize + 2 * checkBoxVerticalPadding)
     readonly property color checkBoxOutline: surfaceVariantForeground
     readonly property color checkBoxActiveOutline: surfaceForeground
     readonly property color checkBoxSelectedIndicator: primary
@@ -346,6 +364,8 @@ QtObject {
     readonly property color checkBoxDisabledGlyph: surface
     readonly property color checkBoxStateLayer: surfaceForeground
     readonly property color checkBoxSelectedStateLayer: primary
+    readonly property color checkBoxPressedStateLayer: primary
+    readonly property color checkBoxSelectedPressedStateLayer: surfaceForeground
 
     readonly property real radioColorChoiceDiameter: RadioRecipe.colorChoiceDiameter
     readonly property real radioColorChoiceSelectedDiameter: RadioRecipe.colorChoiceSelectedDiameter
@@ -357,8 +377,10 @@ QtObject {
     readonly property real radioHorizontalPadding: spacingSmall
     readonly property real radioVerticalPadding: 14
     readonly property real radioSpacing: spacingSmall
-    readonly property real radioMinimumWidth: radioIndicatorDiameter + 2 * radioHorizontalPadding + radioSpacing
-    readonly property real radioMinimumHeight: radioIndicatorDiameter + 2 * radioVerticalPadding
+    readonly property real radioMinimumWidth: Math.max(touchDensity ? minimumTargetSize : 0,
+        radioIndicatorDiameter + 2 * radioHorizontalPadding + radioSpacing)
+    readonly property real radioMinimumHeight: Math.max(touchDensity ? minimumTargetSize : 0,
+        radioIndicatorDiameter + 2 * radioVerticalPadding)
     readonly property int radioSelectionDuration: 150
     readonly property int radioSelectionEasing: Easing.Linear
     readonly property real radioFocusIndicatorWidth: RadioRecipe.focusWidth
@@ -379,7 +401,7 @@ QtObject {
     readonly property real switchThumbCheckedDiameter: SwitchRecipe.thumbCheckedDiameter
     readonly property real switchThumbPressedDiameter: SwitchRecipe.thumbPressedDiameter
     readonly property real switchIconSize: 16
-    readonly property real switchStateLayerDiameter: 28
+    readonly property real switchStateLayerDiameter: 40
     readonly property int switchColorDuration: 200
     readonly property int switchMotionDuration: shapeDuration
     readonly property int switchMotionEasing: shapeEasing
@@ -398,6 +420,10 @@ QtObject {
 
     readonly property real appToolbarHeight: 64
     readonly property real appToolbarPadding: 8
+    readonly property real dockedToolbarHorizontalPadding: spacingMedium
+    readonly property real dividerThickness: 1
+    readonly property real dividerInset: spacingMedium
+    readonly property real menuDividerPadding: spacingSmall
     readonly property real searchHeight: 56
     readonly property real searchMinimumWidth: 200
     readonly property InputSize searchMetrics: InputSize {
@@ -418,7 +444,7 @@ QtObject {
     readonly property real navigationDestinationSpacing: 12
 
     readonly property real navigationIconSize: 24
-    readonly property real navigationRippleOpacity: 0.10
+    readonly property real navigationRippleOpacity: rippleOpacity
     readonly property real navigationBarIndicatorWidth: 64
     readonly property real navigationBarIndicatorStartWidth: 48
     readonly property real navigationBarIndicatorHeight: 32
@@ -461,6 +487,7 @@ QtObject {
     readonly property real sliderFocusExpansion: SliderRecipe.focusExpansion
     readonly property real sliderFocusWidth: SliderRecipe.focusWidth
     readonly property real sliderValueMinimum: SliderRecipe.valueMinimum
+    readonly property real sliderValueHorizontalPadding: spacingSmall
     readonly property real sliderValueGap: SliderRecipe.valueGap
     readonly property real sliderStopDiameter: SliderRecipe.stopDiameter
     readonly property int sliderMaxVisibleStops: SliderRecipe.maxVisibleStops
@@ -546,7 +573,7 @@ QtObject {
     readonly property real menuVerticalPadding: spacingSmall
     readonly property real menuItemHorizontalPadding: spacingMedium
     readonly property real menuItemSpacing: spacingMedium
-    readonly property real menuRippleOpacity: 0.10
+    readonly property real menuRippleOpacity: rippleOpacity
     readonly property int menuEnterDuration: 300
     readonly property int menuExitDuration: 150
     readonly property real menuClosedScale: 0.8
@@ -604,19 +631,40 @@ QtObject {
     readonly property real displayLargeLineHeight: 64
     readonly property font displayLarge: Qt.font({ family: root.effectiveFontFamily,
         pixelSize: 57, weight: Font.Normal, letterSpacing: -0.25 })
+    readonly property font displayMedium: Qt.font({ family: root.effectiveFontFamily,
+        pixelSize: 45, weight: Font.Normal, letterSpacing: 0 })
+    readonly property font displaySmall: Qt.font({ family: root.effectiveFontFamily,
+        pixelSize: 36, weight: Font.Normal, letterSpacing: 0 })
+    readonly property font headlineLarge: Qt.font({ family: root.effectiveFontFamily,
+        pixelSize: 32, weight: Font.Normal, letterSpacing: 0 })
     readonly property font headlineMedium: Qt.font({ family: root.effectiveFontFamily,
         pixelSize: 28, weight: Font.Normal, letterSpacing: 0 })
     readonly property font headlineSmall: Qt.font({ family: root.effectiveFontFamily,
         pixelSize: 24, weight: Font.Normal, letterSpacing: 0 })
 
+    // QFont cannot represent line height. Multiline Text can bind these metrics
+    // with Text.FixedHeight; native controls keep their existing font line box.
+    readonly property real displayMediumLineHeight: 52
+    readonly property real displaySmallLineHeight: 44
+    readonly property real headlineLargeLineHeight: 40
+    readonly property real headlineMediumLineHeight: 36
+    readonly property real headlineSmallLineHeight: 32
+    readonly property real titleLargeLineHeight: 28
+    readonly property real titleMediumLineHeight: 24
+    readonly property real titleSmallLineHeight: 20
+    readonly property real bodyMediumLineHeight: 20
+    readonly property real labelLargeLineHeight: 20
+    readonly property real labelSmallLineHeight: 16
+
     readonly property real hoverOpacity: 0.08
     readonly property real interactionOpacity: 0.10
-    // QCM/Skia driver timings; not MDC-Android button duration tokens.
-    readonly property int rippleExpansionDuration: 450
-    readonly property int rippleReleaseDuration: 350
+    // AndroidX common bounded ripple. Keep the public release and hold tokens.
+    readonly property int rippleExpansionDuration: 225
+    readonly property int rippleReleaseDuration: rippleFadeDuration
+    readonly property int rippleFadeInDuration: 75
     readonly property int rippleFadeDuration: 150
-    readonly property real rippleHoldProgress: 0.4
-    readonly property real rippleOpacity: 0.12
+    readonly property real rippleHoldProgress: 1
+    readonly property real rippleOpacity: interactionOpacity
     readonly property int rippleNoiseDuration: 7000
     readonly property real rippleNoisePhase: rippleNoiseDuration / 214
     readonly property color rippleSparkleColor: Qt.rgba(1, 1, 1, 0.5)
@@ -652,6 +700,7 @@ QtObject {
         Qt.rgba(primaryForeground.r, primaryForeground.g, primaryForeground.b, hoverOpacity))
     readonly property color interactingPrimary: Qt.tint(primary,
         Qt.rgba(primaryForeground.r, primaryForeground.g, primaryForeground.b, interactionOpacity))
+    readonly property color disabledButtonContainer: Qt.alpha(surfaceForeground, 0.10)
     readonly property color disabledContainer: Qt.alpha(surfaceForeground, disabledContainerOpacity)
     readonly property color disabledLabel: Qt.alpha(surfaceForeground, disabledLabelOpacity)
 }

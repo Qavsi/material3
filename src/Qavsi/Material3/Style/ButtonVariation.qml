@@ -14,6 +14,8 @@ SK.StyleVariation {
     property color checkedContentColor: tokens.primaryForeground
     property bool outlined: false
     property bool elevated: false
+    property bool hoverElevation: false
+    property color disabledFill: tokens.disabledButtonContainer
     property bool transparentContainer: containerColor.a === 0
 
     control {
@@ -23,8 +25,11 @@ SK.StyleVariation {
             border.width: root.outlined ? root.tokens.outlineWidth : 0
             border.color: root.tokens.outline
             shadow.visible: root.elevated
+            shadow.delegate: root.hoverElevation ? root.sourceStyle.buttonDelegate.filledShadow
+                : root.sourceStyle.buttonDelegate.shadow
         }
         hovered.background.color: root.containerColor
+        hovered.background.shadow.visible: root.elevated || root.hoverElevation
         focused.background.color: root.containerColor
         pressed.background.color: root.containerColor
         checked {
@@ -39,13 +44,13 @@ SK.StyleVariation {
             text.color: root.tokens.disabledLabel
             background {
                 color: root.transparentContainer ? root.tokens.transparent
-                    : root.tokens.disabledContainer
+                    : root.disabledFill
                 border.color: root.tokens.disabledContainer
                 shadow.visible: false
             }
             checked {
                 text.color: root.tokens.disabledLabel
-                background.color: root.tokens.disabledContainer
+                background.color: root.disabledFill
                 background.shadow.visible: false
             }
         }

@@ -18,6 +18,10 @@ SK.TextField {
     inputMethodHints: Qt.ImhDate
     selectByMouse: true
     Accessible.description: text.length > 0 && !dateValid ? qsTr("Enter a valid date") : inputDateFormat
+    function resetDraft(): void {
+        text = Qt.binding(() => isNaN(root.selectedDate.getTime()) ? ""
+            : root.selectedDate.toLocaleDateString(root.locale, root.inputDateFormat))
+    }
     onEditingFinished: {
         if (dateValid)
             selectedDateChangeRequested(parsedDate);

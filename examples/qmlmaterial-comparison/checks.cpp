@@ -2,6 +2,7 @@
 #include <QAccessible>
 #include <QFile>
 #include <QImage>
+#include <QLocale>
 #include <QMetaObject>
 #include <QMetaEnum>
 #include <QMetaProperty>
@@ -497,6 +498,104 @@ void checkSliders(QQuickWindow &window)
     }
 }
 
+void checkFractionalSlider(QQuickWindow &window)
+{
+    auto *slider = control(window, "comparison.slider.fractional");
+    auto *viewport = control(window, "comparison.viewport");
+    if (!slider || !viewport)
+        return;
+    reveal(slider);
+    viewport->setProperty("contentY", qMax(0.0, viewport->property("contentY").toReal() - 78));
+    window.grabWindow();
+    auto *handle = slider->property("handle").value<QQuickItem *>();
+    if (!handle) {
+        expect(false, "fractional Slider exposes its native handle");
+        return;
+    }
+    const auto bubbleImage = [&] {
+        const auto image = window.grabWindow();
+        const auto center = handle->mapToScene(QPointF(handle->width() / 2, 0));
+        const auto dpr = image.devicePixelRatio();
+        return image.copy(QRect(qRound((center.x() - 18) * dpr), qRound((center.y() - 40) * dpr),
+                                qRound(36 * dpr), qRound(28 * dpr)));
+    };
+    const auto originalLocale = slider->property("locale");
+    slider->setProperty("locale", QLocale("en_US"));
+    const auto before = bubbleImage();
+    slider->setProperty("to", 1.4);
+    slider->setProperty("value", 0.35);
+    QTest::qWait(30);
+    const auto after = bubbleImage();
+    expect(!before.isNull() && !after.isNull()
+               && qAbs(slider->property("position").toReal() - 0.25) < 0.0001
+               && qAbs(slider->property("value").toReal() - 0.35) < 0.0001
+               && before != after,
+           "the rendered fractional value changes for two distinct values at the same handle position");
+    slider->setProperty("locale", QLocale("tr_TR"));
+    QTest::qWait(30);
+    expect(after != bubbleImage(), "the value label uses the native Slider locale");
+    slider->setProperty("to", 1.0);
+    slider->setProperty("value", 0.25);
+    slider->setProperty("locale", originalLocale);
+}
+
+void checkNativeDividers(QQuickWindow &window)
+{
+    auto *full = control(window, "comparison.divider.full");
+    auto *inset = control(window, "comparison.divider.inset");
+    auto *menu = control(window, "comparison.divider.menu");
+    auto *vertical = control(window, "comparison.divider.vertical");
+    auto *toolbar = control(window, "comparison.toolbar.docked");
+    auto *style = window.property("materialStyle").value<QObject *>();
+    auto *tokens = style ? style->property("tokens").value<QObject *>() : nullptr;
+    if (!full || !inset || !menu || !vertical || !toolbar || !tokens)
+        return;
+    const auto snap = [](QQuickItem *item) {
+        auto grab = item->grabToImage();
+        if (grab && QTest::qWaitFor([&] { return !grab->image().isNull(); }))
+            return grab->image();
+        return QImage{};
+    };
+    const bool originalDark = window.property("darkMode").toBool();
+    for (const bool dark : {false, true}) {
+        window.setProperty("darkMode", dark);
+        QTest::qWait(30);
+        reveal(full);
+        tokens = style->property("tokens").value<QObject *>();
+        const auto ink = tokens->property("outlineVariant").value<QColor>();
+        const auto fullImage = snap(full);
+        const auto insetImage = snap(inset);
+        const auto menuImage = snap(menu);
+        const auto verticalImage = snap(vertical);
+        expect(qFuzzyCompare(full->implicitHeight(), 1.0) && qFuzzyCompare(vertical->implicitWidth(), 1.0),
+               "native horizontal and vertical divider thickness is one logical pixel");
+        const auto centerColor = [](const QImage &image) {
+            return image.isNull() ? QColor() : image.pixelColor(image.width()/2, image.height()/2);
+        };
+        expect(centerColor(fullImage) == ink && centerColor(insetImage) == ink
+                   && centerColor(menuImage) == ink && centerColor(verticalImage) == ink,
+               "full, inset, menu and vertical dividers render the current Theme outline variant");
+        // Software grabToImage may fill unpainted pixels opaque black.
+        // Check the actual painted span and the public native padding instead.
+        const auto scale = insetImage.width() / qMax(1.0, inset->width());
+        const int insetEnd = qRound(16 * scale);
+        expect(!insetImage.isNull() && insetImage.width() > 2 * insetEnd + 4
+                   && inset->property("leftPadding").toReal() == 16
+                   && inset->property("rightPadding").toReal() == 16
+                   && insetImage.pixelColor(insetEnd - 2, insetImage.height()/2) != ink
+                   && insetImage.pixelColor(insetEnd + 2, insetImage.height()/2) == ink
+                   && insetImage.pixelColor(insetImage.width() - insetEnd + 1, insetImage.height()/2) != ink
+                   && !fullImage.isNull() && fullImage.pixelColor(0, fullImage.height()/2) == ink,
+               "native inset divider paints a line 16 pixels from both ends; full divider reaches the edge");
+        auto *background = toolbar->property("background").value<QQuickItem *>();
+        const auto barImage = background ? snap(background) : QImage();
+        expect(toolbar->implicitHeight() >= 64 && !barImage.isNull()
+                   && barImage.pixelColor(0, 0) == tokens->property("surfaceContainer").value<QColor>(),
+               "docked toolbar has a square SurfaceContainer background and standard height");
+    }
+    window.setProperty("darkMode", originalDark);
+}
+
 void checkSliderDestruction(QQmlApplicationEngine &engine, QQuickWindow &window)
 {
     QQmlComponent component(&engine);
@@ -579,6 +678,29 @@ void checkListCards(QQuickWindow &window)
                && cardImage.pixelColor(cardImage.width() / 2, cardImage.height() - 4)
                    == tokens->property("surfaceContainerLow").value<QColor>(),
            "interactive elevated Card paints its Theme surface instead of the normal button fill");
+    auto *outlined = control(window, "comparison.card.outlined");
+    auto *outlinedButton = control(window, "comparison.card.outlinedInteractive");
+    if (outlined && outlinedButton && tokens) {
+        const auto topStroke = [&](QQuickItem *item) {
+            reveal(item);
+            const auto grab = item->grabToImage();
+            if (!grab || !QTest::qWaitFor([&] { return !grab->image().isNull(); }))
+                return QColor{};
+            const auto image = grab->image();
+            return image.pixelColor(image.width()/2, 0);
+        };
+        const QColor disabledStroke = topStroke(outlinedButton);
+        outlinedButton->setEnabled(true);
+        const auto outlineVariant = tokens->property("outlineVariant").value<QColor>();
+        expect(topStroke(outlined) == outlineVariant && topStroke(outlinedButton) == outlineVariant,
+               "outlined passive and interactive Cards use the Theme's decorative outlineVariant");
+        expect(disabledStroke.isValid() && disabledStroke != outlineVariant,
+               "disabled outlined Card keeps a distinct reduced-emphasis border");
+        outlinedButton->forceActiveFocus(Qt::TabFocusReason);
+        expect(topStroke(outlinedButton) == tokens->property("surfaceForeground").value<QColor>(),
+               "keyboard-focused outlined Card paints the onSurface focus boundary");
+        outlinedButton->setEnabled(false);
+    }
     row->setProperty("checked", originalChecked);
     QTest::mouseMove(&window, QPoint(0, 0));
 }
@@ -1569,6 +1691,8 @@ int checkComparison(QQmlApplicationEngine &engine, QQuickWindow &window)
     checkSwitch(window);
     checkNavigation(window);
     checkSliders(window);
+    checkFractionalSlider(window);
+    checkNativeDividers(window);
     checkSliderDestruction(engine, window);
     checkSelection(window);
     checkMaterialFont(engine, window);

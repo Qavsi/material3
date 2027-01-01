@@ -42,7 +42,9 @@ Item {
 
     objectName: "material3.chip.background"
     width: parent.width
-    height: parent.height
+    height: tokens.touchDensity ? Math.min(parent.height,
+        parameters.kind === "dismiss" ? tokens.chipTrailingTarget : tokens.chipHeight) : parent.height
+    y: (parent.height - height) / 2
     implicitWidth: delegateStyle.width
     implicitHeight: delegateStyle.height
     visible: delegateStyle.visible
@@ -79,7 +81,6 @@ Item {
             : root.focusVisible ? root.tokens.interactionOpacity
             : root.control.hovered ? root.tokens.hoverOpacity : 0
         pressOpacity: root.tokens.interactionOpacity
-        restartOnPress: true
         feedbackObjectName: "material3.chip.feedback"
     }
     Rectangle {

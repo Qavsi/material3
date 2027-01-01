@@ -83,7 +83,6 @@ Item {
             cornerRadii: Qt.vector4d(cornerRadius, cornerRadius, cornerRadius, cornerRadius)
             stateOpacity: root.stateOpacity
             pressOpacity: root.tokens.navigationRippleOpacity
-            restartOnPress: true
             feedbackObjectName: "material3.navigation.feedback"
         }
         Rectangle {

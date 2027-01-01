@@ -100,8 +100,8 @@ void MaterialTimeState::setSelection(Selection selection) {
     publish(data);
 }
 void MaterialTimeState::setDisplayMode(DisplayMode mode) {
-    if ((mode != Clock && mode != Input) || mode == displayMode()) return;
-    if (mode == Clock && ! acceptableInput()) return;
+    if ((mode != Clock && mode != Input && mode != Scroll) || mode == displayMode()) return;
+    if (mode != Input && ! acceptableInput()) return;
     auto data = m_data.value();
     data.mode = mode;
     formatInput(data);

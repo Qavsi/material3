@@ -6,6 +6,7 @@ QtObject {
     required property Material3Theme tokens
     required property bool reducedMotion
     property bool filled: false
+    property bool expressive: false
     property var metrics: tokens.textFieldMedium
     readonly property QtObject iconAppearance: QtObject {
         readonly property int weight: root.tokens.iconWeight

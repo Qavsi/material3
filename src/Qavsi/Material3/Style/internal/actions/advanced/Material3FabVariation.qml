@@ -13,6 +13,8 @@ SK.StyleVariation {
     property Material3Theme tokens: sourceStyle.tokens
     property bool expanded: false
     property bool elevated: true
+    property color containerColor: tokens.primaryContainer
+    property color contentColor: tokens.primaryContainerForeground
     property real minimumHeight: Recipe.height
     property real minimumIconSize: Recipe.iconSize
     property real cornerRadius: tokens.radiusLarge
@@ -32,7 +34,7 @@ SK.StyleVariation {
         padding: 0
         spacing: Recipe.spacing
         text {
-            color: variation.tokens.primaryContainerForeground
+            color: variation.contentColor
             padding: 0
         }
         background {
@@ -41,19 +43,20 @@ SK.StyleVariation {
             width: Math.max(variation.tokens.minimumTargetSize, variation.minimumHeight)
             height: Math.max(variation.tokens.minimumTargetSize, variation.minimumHeight)
             radius: variation.cornerRadius
-            color: variation.tokens.primaryContainer
+            color: variation.containerColor
             border.width: 0
             shadow.visible: variation.elevated
+            shadow.delegate: variation.sourceStyle.buttonDelegate.shadow
         }
-        hovered.background.color: variation.tokens.primaryContainer
+        hovered.background.color: variation.containerColor
         pressed {
             background {
-                color: variation.tokens.primaryContainer
+                color: variation.containerColor
                 radius: variation.cornerRadius
             }
         }
-        focused.background.color: variation.tokens.primaryContainer
-        checked.background.color: variation.tokens.primaryContainer
+        focused.background.color: variation.containerColor
+        checked.background.color: variation.containerColor
         disabled {
             text.color: variation.tokens.disabledLabel
             background {

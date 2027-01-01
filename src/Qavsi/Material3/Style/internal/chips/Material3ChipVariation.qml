@@ -39,8 +39,10 @@ SK.StyleVariation {
             padding: 0
         }
         background {
-            width: variation.dismiss ? variation.tokens.chipTrailingTarget : variation.tokens.chipMinimumWidth
-            height: variation.dismiss ? variation.tokens.chipTrailingTarget : variation.tokens.chipHeight
+            width: Math.max(variation.tokens.touchDensity ? variation.tokens.minimumTargetSize : 0,
+                variation.dismiss ? variation.tokens.chipTrailingTarget : variation.tokens.chipMinimumWidth)
+            height: Math.max(variation.tokens.touchDensity ? variation.tokens.minimumTargetSize : 0,
+                variation.dismiss ? variation.tokens.chipTrailingTarget : variation.tokens.chipHeight)
             radius: variation.cornerRadius
             margins: 0
             color: variation.tokens.transparent

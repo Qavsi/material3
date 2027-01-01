@@ -10,15 +10,33 @@ QtObject {
     id: root
     required property Material3Style sourceStyle
     required property Material3Theme tokens
-    default property list<QtObject> registrations: [
-        SK.StyleVariation { name: "standardButtonGroup"; toolBar.spacing: root.tokens.spacingSmall },
-        // Floats over the content, so it needs a tone of its own and a shadow.
-        SK.StyleVariation {
-            name: "floatingToolBar"
-            toolBar.background {
-                radius: root.tokens.radiusExtraLarge
-                color: root.tokens.dark ? root.tokens.surfaceContainerHighest : root.tokens.surfaceContainerLowest
-                data: Material3MenuParameters { tokens: root.tokens; reducedMotion: root.sourceStyle.effectiveReducedMotion }
+    // M3 Expressive Button tokens v41.1.19; keep existing desktop recipes unchanged.
+    component ExpressiveSize: ButtonSizeVariation {
+        required property real squareRadius
+        property bool squareShape: false
+        cornerRadius: squareShape ? squareRadius : paintHeight / 2
+        useLabelFont: true
+        control.checked.background.radius: squareShape ? paintHeight / 2 : squareRadius
+        control.checked.pressed.background.radius: pressedRadius
+    }
+    // M3 Expressive toolbars use a full capsule at the actual allocated size,
+    // including a ColumnLayout when the application chooses vertical placement.
+    component FloatingToolBar: SK.StyleVariation {
+        id: floatingVariation
+        required property color containerColor
+        toolBar {
+            spacing: root.tokens.spacingUnit
+            background {
+                color: floatingVariation.containerColor
+                // Qt Rectangle and our shadow clamp radius to half the short edge.
+                // Keep the native delegate; replacing it during StyleKit's reader
+                // initialization can crash Qt 6.12.
+                radius: Number.MAX_SAFE_INTEGER
+                data: Material3MenuParameters {
+                    tokens: root.tokens
+                    reducedMotion: root.sourceStyle.effectiveReducedMotion
+                    elevation: tokens.elevationLevel3
+                }
                 shadow {
                     visible: true
                     color: root.tokens.shadow
@@ -26,17 +44,64 @@ QtObject {
                     delegate: root.sourceStyle.menuDelegate.shadow
                 }
             }
+        }
+    }
+    component DockedToolBar: SK.StyleVariation {
+        id: dockedVariation
+        required property color containerColor
+        toolBar {
+            leftPadding: root.tokens.dockedToolbarHorizontalPadding
+            rightPadding: root.tokens.dockedToolbarHorizontalPadding
+            background {
+                height: root.tokens.appToolbarHeight
+                radius: 0
+                color: dockedVariation.containerColor
+                shadow.visible: false
+            }
+        }
+    }
+    // A toolbar action uses its own color pairing, not the general-purpose
+    // tonal checkable recipe. The selected 40px plate remains round.
+    component ToolBarAction: IconButtonVariation {
+        control {
+            background.margins: Math.max(0, (tokens.minimumTargetSize - IconRecipe.small.containerHeight) / 2)
+            checked.background.radius: IconRecipe.small.containerHeight / 2
+        }
+    }
+    default property list<QtObject> registrations: [
+        SK.StyleVariation { name: "standardButtonGroup"; toolBar.spacing: root.tokens.spacingSmall },
+        FloatingToolBar { name: "floatingToolBar"; containerColor: root.tokens.surfaceContainer },
+        FloatingToolBar { name: "floatingToolBarVibrant"; containerColor: root.tokens.primaryContainer },
+        DockedToolBar { name: "dockedToolBar"; containerColor: root.tokens.surfaceContainer },
+        DockedToolBar { name: "dockedToolBarVibrant"; containerColor: root.tokens.primaryContainer },
+        ToolBarAction { name: "toolBarAction"; sourceStyle: root.sourceStyle; tokens: root.tokens; containerColor: tokens.transparent; contentColor: tokens.surfaceVariantForeground; checkedContainerColor: tokens.secondaryContainer; checkedContentColor: tokens.secondaryContainerForeground },
+        ToolBarAction { name: "toolBarActionVibrant"; sourceStyle: root.sourceStyle; tokens: root.tokens; containerColor: tokens.transparent; contentColor: tokens.primaryContainerForeground; checkedContainerColor: tokens.surfaceContainer; checkedContentColor: tokens.surfaceForeground },
+        ToolBarAction { name: "toolBarActionFilled"; sourceStyle: root.sourceStyle; tokens: root.tokens; containerColor: tokens.primary; contentColor: tokens.primaryForeground },
+        SK.StyleVariation {
+            name: "insetDivider"
+            menuSeparator.leftPadding: root.tokens.dividerInset
+            menuSeparator.rightPadding: root.tokens.dividerInset
+            toolSeparator {
+                leftPadding: root.tokens.dividerInset
+                rightPadding: root.tokens.dividerInset
+                vertical {
+                    leftPadding: 0
+                    rightPadding: 0
+                    topPadding: root.tokens.dividerInset
+                    bottomPadding: root.tokens.dividerInset
+                }
+            }
         },
-        ButtonVariation { name: "filled"; sourceStyle: root.sourceStyle; tokens: root.tokens; containerColor: tokens.primary; contentColor: tokens.primaryForeground },
+        ButtonVariation { name: "filled"; hoverElevation: true; sourceStyle: root.sourceStyle; tokens: root.tokens; containerColor: tokens.primary; contentColor: tokens.primaryForeground },
         ButtonVariation { name: "elevated"; sourceStyle: root.sourceStyle; tokens: root.tokens; containerColor: tokens.surfaceContainerLow; contentColor: tokens.primary; elevated: true },
-        ButtonVariation { name: "filledTonal"; sourceStyle: root.sourceStyle; tokens: root.tokens; containerColor: tokens.secondaryContainer; contentColor: tokens.secondaryContainerForeground; checkedContainerColor: tokens.secondary; checkedContentColor: tokens.secondaryForeground },
+        ButtonVariation { name: "filledTonal"; hoverElevation: true; disabledFill: tokens.disabledContainer; sourceStyle: root.sourceStyle; tokens: root.tokens; containerColor: tokens.secondaryContainer; contentColor: tokens.secondaryContainerForeground; checkedContainerColor: tokens.secondary; checkedContentColor: tokens.secondaryForeground },
         ButtonVariation { name: "outline"; sourceStyle: root.sourceStyle; tokens: root.tokens; containerColor: tokens.transparent; contentColor: tokens.primary; outlined: true },
         ButtonVariation { name: "ghost"; sourceStyle: root.sourceStyle; tokens: root.tokens; containerColor: tokens.transparent; contentColor: tokens.primary },
         // A quiet action beside a filled one.
         ButtonVariation { name: "ghostNeutral"; sourceStyle: root.sourceStyle; tokens: root.tokens; containerColor: tokens.transparent; contentColor: tokens.surfaceVariantForeground },
         // Actions that destroy work.
         ButtonVariation { name: "ghostError"; sourceStyle: root.sourceStyle; tokens: root.tokens; containerColor: tokens.transparent; contentColor: tokens.error },
-        ButtonVariation { name: "filledError"; sourceStyle: root.sourceStyle; tokens: root.tokens; containerColor: tokens.error; contentColor: tokens.errorForeground },
+        ButtonVariation { name: "filledError"; hoverElevation: true; sourceStyle: root.sourceStyle; tokens: root.tokens; containerColor: tokens.error; contentColor: tokens.errorForeground },
         ButtonVariation { name: "checkable"; sourceStyle: root.sourceStyle; tokens: root.tokens; containerColor: tokens.secondaryContainer; contentColor: tokens.secondaryContainerForeground },
         SK.StyleVariation { name: "iconOnly"; control.padding: 0; control.spacing: 0 },
         ButtonSizeVariation { name: "buttonExtraSmall"; sourceStyle: root.sourceStyle; tokens: root.tokens; paintHeight: ButtonRecipe.extraSmallHeight; minimumIconSize: ButtonRecipe.extraSmallIconSize; pressedRadius: tokens.radiusSmall; horizontalPadding: tokens.buttonExtraSmallPadding },
@@ -45,6 +110,16 @@ QtObject {
         ButtonSizeVariation { name: "buttonLarge"; sourceStyle: root.sourceStyle; tokens: root.tokens; paintHeight: ButtonRecipe.largeHeight; minimumIconSize: ButtonRecipe.largeIconSize; pressedRadius: tokens.radiusLarge; horizontalPadding: tokens.buttonLargePadding; contentSpacing: tokens.buttonLargeSpacing },
         ButtonSizeVariation { name: "buttonExtraLarge"; sourceStyle: root.sourceStyle; tokens: root.tokens; paintHeight: ButtonRecipe.extraLargeHeight; minimumIconSize: ButtonRecipe.extraLargeIconSize; pressedRadius: tokens.radiusLarge; horizontalPadding: tokens.buttonExtraLargePadding; contentSpacing: tokens.buttonExtraLargeSpacing },
         ButtonSizeVariation { name: "buttonSmallRectangular"; sourceStyle: root.sourceStyle; tokens: root.tokens; paintHeight: ButtonRecipe.smallHeight; minimumIconSize: ButtonRecipe.smallIconSize; pressedRadius: tokens.radiusSmall; cornerRadius: tokens.radiusMedium; horizontalPadding: tokens.buttonSmallPadding },
+        ExpressiveSize { name: "buttonExpressiveExtraSmall"; sourceStyle: root.sourceStyle; tokens: root.tokens; paintHeight: 32; minimumIconSize: 20; horizontalPadding: 12; contentSpacing: 4; squareRadius: tokens.radiusMedium; pressedRadius: tokens.radiusSmall; labelFont: tokens.labelLarge; outlineWidth: 1 },
+        ExpressiveSize { name: "buttonExpressiveExtraSmallSquare"; sourceStyle: root.sourceStyle; tokens: root.tokens; paintHeight: 32; minimumIconSize: 20; horizontalPadding: 12; contentSpacing: 4; squareRadius: tokens.radiusMedium; pressedRadius: tokens.radiusSmall; labelFont: tokens.labelLarge; outlineWidth: 1; squareShape: true },
+        ExpressiveSize { name: "buttonExpressiveSmall"; sourceStyle: root.sourceStyle; tokens: root.tokens; paintHeight: 40; minimumIconSize: 20; horizontalPadding: 16; contentSpacing: 8; squareRadius: tokens.radiusMedium; pressedRadius: tokens.radiusSmall; labelFont: tokens.labelLarge; outlineWidth: 1 },
+        ExpressiveSize { name: "buttonExpressiveSmallSquare"; sourceStyle: root.sourceStyle; tokens: root.tokens; paintHeight: 40; minimumIconSize: 20; horizontalPadding: 16; contentSpacing: 8; squareRadius: tokens.radiusMedium; pressedRadius: tokens.radiusSmall; labelFont: tokens.labelLarge; outlineWidth: 1; squareShape: true },
+        ExpressiveSize { name: "buttonExpressiveMedium"; sourceStyle: root.sourceStyle; tokens: root.tokens; paintHeight: 56; minimumIconSize: 24; horizontalPadding: 24; contentSpacing: 8; squareRadius: tokens.radiusLarge; pressedRadius: tokens.radiusMedium; labelFont: tokens.titleMedium; outlineWidth: 1 },
+        ExpressiveSize { name: "buttonExpressiveMediumSquare"; sourceStyle: root.sourceStyle; tokens: root.tokens; paintHeight: 56; minimumIconSize: 24; horizontalPadding: 24; contentSpacing: 8; squareRadius: tokens.radiusLarge; pressedRadius: tokens.radiusMedium; labelFont: tokens.titleMedium; outlineWidth: 1; squareShape: true },
+        ExpressiveSize { name: "buttonExpressiveLarge"; sourceStyle: root.sourceStyle; tokens: root.tokens; paintHeight: 96; minimumIconSize: 32; horizontalPadding: 48; contentSpacing: 12; squareRadius: tokens.radiusExtraLarge; pressedRadius: tokens.radiusLarge; labelFont: tokens.headlineSmall; outlineWidth: 2 },
+        ExpressiveSize { name: "buttonExpressiveLargeSquare"; sourceStyle: root.sourceStyle; tokens: root.tokens; paintHeight: 96; minimumIconSize: 32; horizontalPadding: 48; contentSpacing: 12; squareRadius: tokens.radiusExtraLarge; pressedRadius: tokens.radiusLarge; labelFont: tokens.headlineSmall; outlineWidth: 2; squareShape: true },
+        ExpressiveSize { name: "buttonExpressiveExtraLarge"; sourceStyle: root.sourceStyle; tokens: root.tokens; paintHeight: 136; minimumIconSize: 40; horizontalPadding: 64; contentSpacing: 16; squareRadius: tokens.radiusExtraLarge; pressedRadius: tokens.radiusLarge; labelFont: tokens.headlineLarge; outlineWidth: 3 },
+        ExpressiveSize { name: "buttonExpressiveExtraLargeSquare"; sourceStyle: root.sourceStyle; tokens: root.tokens; paintHeight: 136; minimumIconSize: 40; horizontalPadding: 64; contentSpacing: 16; squareRadius: tokens.radiusExtraLarge; pressedRadius: tokens.radiusLarge; labelFont: tokens.headlineLarge; outlineWidth: 3; squareShape: true },
         ButtonSizeVariation { name: "small"; sourceStyle: root.sourceStyle; tokens: root.tokens; paintHeight: ButtonRecipe.smallHeight; minimumIconSize: ButtonRecipe.smallIconSize; pressedRadius: tokens.radiusSmall; horizontalPadding: tokens.buttonSmallPadding },
         ButtonSizeVariation { name: "large"; sourceStyle: root.sourceStyle; tokens: root.tokens; paintHeight: ButtonRecipe.largeHeight; minimumIconSize: ButtonRecipe.largeIconSize; pressedRadius: tokens.radiusLarge; horizontalPadding: tokens.buttonLargePadding; contentSpacing: tokens.buttonLargeSpacing },
         IconButtonVariation { name: "iconStandard"; sourceStyle: root.sourceStyle; tokens: root.tokens; containerColor: tokens.transparent; contentColor: tokens.surfaceVariantForeground; checkedContainerColor: tokens.transparent; checkedContentColor: tokens.primary },

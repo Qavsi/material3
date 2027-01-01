@@ -301,15 +301,11 @@ for (const size of iconSizes) {
     }
     const zero = structuredClone(source);
     zero.style.material3.iconButton[size][field].$value = 0;
-    if (size === 'extraSmall' && field !== 'iconSize')
-      assert.equal(formatIconButtons(zero), formatIconButtons(source));
-    else
-      assert.throws(() => formatIconButtons(zero), /finite positive dimension/);
+    assert.throws(() => formatIconButtons(zero), /finite positive dimension/);
   }
 }
-const automaticIcon = structuredClone(source);
-automaticIcon.style.material3.iconButton.extraSmall.containerHeight.$value = 32;
-assert.throws(() => formatIconButtons(automaticIcon), /must remain automatic/);
+assert.match(formatIconButtons(source),
+  /const extraSmall = {"containerHeight":32,"defaultWidth":32,"narrowWidth":28,"wideWidth":40,"iconSize":20};/);
 const oversizeIcon = structuredClone(source);
 oversizeIcon.style.material3.iconButton.small.iconSize.$value = 33;
 assert.throws(() => formatIconButtons(oversizeIcon), /glyph must fit/);
@@ -447,7 +443,7 @@ for (const [index,size] of ['extraSmall','small','medium','large','extraLarge'].
   const metrics=JSON.parse(line.slice(line.indexOf('=')+1,-1));
   assert.deepEqual(metrics,{
     buttonHeight:[32,40,48,56,72][index],buttonIconSize:[18,18,24,24,32][index],buttonMinimumWidth:64,
-    iconHeight:[0,40,56,96,136][index],iconWidth:[0,40,56,96,136][index],iconSize:[22,24,24,32,40][index],
+    iconHeight:[32,40,56,96,136][index],iconWidth:[32,40,56,96,136][index],iconSize:[20,24,24,32,40][index],
   });
 }
 const badConnected=structuredClone(source); badConnected.style.material3.button.mediumHeight.$value=0;

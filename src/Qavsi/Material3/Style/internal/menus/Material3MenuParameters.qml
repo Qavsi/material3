@@ -5,6 +5,7 @@ QtObject {
     id: root
     required property Material3Theme tokens
     required property bool reducedMotion
+    property real elevation: tokens.elevationLevel2
     readonly property QtObject iconAppearance: QtObject {
         readonly property int weight: root.tokens.iconWeight
         readonly property real opticalSize: root.tokens.iconOpticalSize

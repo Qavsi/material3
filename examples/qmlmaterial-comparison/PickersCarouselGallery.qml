@@ -49,6 +49,15 @@ ColumnLayout {
             root.selectedMinute = minute
         }
     }
+    SK.Label { text: qsTr("Scroll time picker"); color: root.tokens.surfaceForeground; font: root.tokens.titleLarge }
+    Material3TimePicker {
+        Layout.alignment: Qt.AlignHCenter
+        displayMode: Material3TimePicker.Scroll
+        use24Hour: root.use24Hour
+        selectedHour: root.selectedHour
+        selectedMinute: root.selectedMinute
+        onSelectedTimeChangeRequested: (hour, minute) => { root.selectedHour = hour; root.selectedMinute = minute }
+    }
     SK.Label { text: qsTr("File pickers"); color: root.tokens.surfaceForeground; font: root.tokens.titleLarge }
     SK.Button { text: qsTr("Choose files"); onClicked: filePicker.open() }
     SK.Label { text: root.selectedFiles.join("\n"); color: root.tokens.surfaceForeground; Layout.fillWidth: true; wrapMode: Text.WrapAnywhere }

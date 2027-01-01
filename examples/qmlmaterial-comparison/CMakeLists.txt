@@ -43,4 +43,5 @@ enable_testing()
 add_test(NAME comparison-software COMMAND qavsi-material3-comparison --check)
 set_tests_properties(comparison-software PROPERTIES
     LABELS "controls;software"
+    FAIL_REGULAR_EXPRESSION "[.]qml:[0-9:]+ (TypeError|ReferenceError):"
     ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_QUICK_BACKEND=software")

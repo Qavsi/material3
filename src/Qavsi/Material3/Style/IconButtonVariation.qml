@@ -25,6 +25,6 @@ ButtonVariation {
         checked.pressed.background.radius: root.tokens.radiusSmall
         checked.background.border.width: root.outlined ? root.tokens.outlineWidth : 0
         disabled.checked.background.color: root.transparentContainer
-            ? root.tokens.transparent : root.tokens.disabledContainer
+            ? root.tokens.transparent : root.disabledFill
     }
 }

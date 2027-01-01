@@ -14,11 +14,17 @@ SK.StyleVariation {
     property real horizontalPadding: tokens.smallHorizontalPadding
     property real cornerRadius: paintHeight / 2
     property real contentSpacing: tokens.smallSpacing
+    property bool useLabelFont: false
+    property font labelFont: tokens.labelLarge
+    property real outlineWidth: 0
     readonly property SmallButtonParameters parameters: SmallButtonParameters {
         tokens: root.tokens
         reduceMotion: root.sourceStyle.effectiveReducedMotion
         minimumIconSize: root.minimumIconSize
         paintHeight: root.paintHeight
+        useLabelFont: root.useLabelFont
+        labelFont: root.labelFont
+        outlineWidth: root.outlineWidth
     }
     control {
         spacing: root.contentSpacing
