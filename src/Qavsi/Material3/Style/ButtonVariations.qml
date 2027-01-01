@@ -19,15 +19,24 @@ QtObject {
         control.checked.background.radius: squareShape ? paintHeight / 2 : squareRadius
         control.checked.pressed.background.radius: pressedRadius
     }
-    default property list<QtObject> registrations: [
-        SK.StyleVariation { name: "standardButtonGroup"; toolBar.spacing: root.tokens.spacingSmall },
-        // Floats over the content, so it needs a tone of its own and a shadow.
-        SK.StyleVariation {
-            name: "floatingToolBar"
-            toolBar.background {
-                radius: root.tokens.radiusExtraLarge
-                color: root.tokens.dark ? root.tokens.surfaceContainerHighest : root.tokens.surfaceContainerLowest
-                data: Material3MenuParameters { tokens: root.tokens; reducedMotion: root.sourceStyle.effectiveReducedMotion }
+    // M3 Expressive toolbars use a full capsule at the actual allocated size,
+    // including a ColumnLayout when the application chooses vertical placement.
+    component FloatingToolBar: SK.StyleVariation {
+        id: floatingVariation
+        required property color containerColor
+        toolBar {
+            spacing: root.tokens.spacingUnit
+            background {
+                color: floatingVariation.containerColor
+                // Qt Rectangle and our shadow clamp radius to half the short edge.
+                // Keep the native delegate; replacing it during StyleKit's reader
+                // initialization can crash Qt 6.12.
+                radius: Number.MAX_SAFE_INTEGER
+                data: Material3MenuParameters {
+                    tokens: root.tokens
+                    reducedMotion: root.sourceStyle.effectiveReducedMotion
+                    elevation: tokens.elevationLevel3
+                }
                 shadow {
                     visible: true
                     color: root.tokens.shadow
@@ -35,21 +44,39 @@ QtObject {
                     delegate: root.sourceStyle.menuDelegate.shadow
                 }
             }
-        },
-        // Docked toolbars are flush with their containing pane, not floating pills.
-        SK.StyleVariation {
-            name: "dockedToolBar"
-            toolBar {
-                leftPadding: root.tokens.dockedToolbarHorizontalPadding
-                rightPadding: root.tokens.dockedToolbarHorizontalPadding
-                background {
-                    height: root.tokens.appToolbarHeight
-                    radius: 0
-                    color: root.tokens.surfaceContainer
-                    shadow.visible: false
-                }
+        }
+    }
+    component DockedToolBar: SK.StyleVariation {
+        id: dockedVariation
+        required property color containerColor
+        toolBar {
+            leftPadding: root.tokens.dockedToolbarHorizontalPadding
+            rightPadding: root.tokens.dockedToolbarHorizontalPadding
+            background {
+                height: root.tokens.appToolbarHeight
+                radius: 0
+                color: dockedVariation.containerColor
+                shadow.visible: false
             }
-        },
+        }
+    }
+    // A toolbar action uses its own color pairing, not the general-purpose
+    // tonal checkable recipe. The selected 40px plate remains round.
+    component ToolBarAction: IconButtonVariation {
+        control {
+            background.margins: Math.max(0, (tokens.minimumTargetSize - IconRecipe.small.containerHeight) / 2)
+            checked.background.radius: IconRecipe.small.containerHeight / 2
+        }
+    }
+    default property list<QtObject> registrations: [
+        SK.StyleVariation { name: "standardButtonGroup"; toolBar.spacing: root.tokens.spacingSmall },
+        FloatingToolBar { name: "floatingToolBar"; containerColor: root.tokens.surfaceContainer },
+        FloatingToolBar { name: "floatingToolBarVibrant"; containerColor: root.tokens.primaryContainer },
+        DockedToolBar { name: "dockedToolBar"; containerColor: root.tokens.surfaceContainer },
+        DockedToolBar { name: "dockedToolBarVibrant"; containerColor: root.tokens.primaryContainer },
+        ToolBarAction { name: "toolBarAction"; sourceStyle: root.sourceStyle; tokens: root.tokens; containerColor: tokens.transparent; contentColor: tokens.surfaceVariantForeground; checkedContainerColor: tokens.secondaryContainer; checkedContentColor: tokens.secondaryContainerForeground },
+        ToolBarAction { name: "toolBarActionVibrant"; sourceStyle: root.sourceStyle; tokens: root.tokens; containerColor: tokens.transparent; contentColor: tokens.primaryContainerForeground; checkedContainerColor: tokens.surfaceContainer; checkedContentColor: tokens.surfaceForeground },
+        ToolBarAction { name: "toolBarActionFilled"; sourceStyle: root.sourceStyle; tokens: root.tokens; containerColor: tokens.primary; contentColor: tokens.primaryForeground },
         SK.StyleVariation {
             name: "insetDivider"
             menuSeparator.leftPadding: root.tokens.dividerInset

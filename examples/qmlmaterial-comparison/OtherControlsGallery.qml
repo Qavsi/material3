@@ -105,6 +105,55 @@ Column {
             }
         }
     }
+    component ToolbarIcon: SK.Button {
+        id: action
+        required property string symbol
+        icon.name: "material:" + symbol
+        display: SK.Button.IconOnly
+        Accessible.name: symbol
+        SK.StyleVariation.variations: ["toolBarAction"]
+        contentItem: Material3ButtonContent { control: action }
+    }
+    DemoCard {
+        width: parent.width
+        title: qsTr("Floating toolbar · standard and vibrant")
+        tokens: root.tokens
+        ColumnLayout {
+            width: parent.width
+            RowLayout {
+                Layout.alignment: Qt.AlignHCenter
+                SK.ToolBar {
+                    id: standardBar
+                    SK.StyleVariation.variations: ["floatingToolBar"]
+                    RowLayout {
+                        anchors.fill: parent
+                        spacing: standardBar.spacing
+                        ToolbarIcon { symbol: "videocam_off" }
+                        ToolbarIcon { symbol: "mic" }
+                        ToolbarIcon { symbol: "back_hand"; checkable: true; checked: true }
+                        ToolbarIcon { symbol: "more_vert" }
+                    }
+                }
+                ToolbarIcon { symbol: "add"; SK.StyleVariation.variations: ["toolBarFab"] }
+            }
+            RowLayout {
+                Layout.alignment: Qt.AlignHCenter
+                SK.ToolBar {
+                    id: vibrantBar
+                    SK.StyleVariation.variations: ["floatingToolBarVibrant"]
+                    RowLayout {
+                        anchors.fill: parent
+                        spacing: vibrantBar.spacing
+                        ToolbarIcon { symbol: "search"; SK.StyleVariation.variations: ["toolBarActionVibrant"] }
+                        ToolbarIcon { symbol: "archive"; SK.StyleVariation.variations: ["toolBarActionVibrant"] }
+                        ToolbarIcon { symbol: "format_bold"; checkable: true; checked: true; SK.StyleVariation.variations: ["toolBarActionVibrant"] }
+                        ToolbarIcon { symbol: "more_vert"; SK.StyleVariation.variations: ["toolBarActionVibrant"] }
+                    }
+                }
+                ToolbarIcon { symbol: "add"; SK.StyleVariation.variations: ["toolBarFabVibrant"] }
+            }
+        }
+    }
     DemoCard {
         width: parent.width
         title: qsTr("Bottom sheets")

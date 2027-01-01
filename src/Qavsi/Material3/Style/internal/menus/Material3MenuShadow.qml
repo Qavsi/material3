@@ -18,7 +18,7 @@ Material3Elevation {
 
     tokens: root.parameters.tokens
     reducedMotion: root.parameters.reducedMotion
-    targetElevation: root.feedbackEnabled ? root.tokens.elevationLevel2 : root.tokens.elevationLevel0
+    targetElevation: root.feedbackEnabled ? root.parameters.elevation : root.tokens.elevationLevel0
     color: root.delegateStyle.shadow.color
     opacity: root.delegateStyle.opacity * root.delegateStyle.shadow.opacity
     visible: root.feedbackEnabled && root.hardware

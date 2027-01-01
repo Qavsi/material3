@@ -8,7 +8,7 @@ Material3Elevation {
     required property SK.DelegateStyle delegateStyle
     required property T.AbstractButton control
     readonly property SmallButtonParameters parameters: delegateStyle.data as SmallButtonParameters
-    readonly property bool floatingSurface: parameters.contentRole === "fab"
+    readonly property bool floatingSurface: parameters.contentRole === "fab" && !parameters.toolbarFab
     readonly property real baseElevation: floatingSurface ? tokens.elevationLevel3 : tokens.elevationLevel1
     readonly property real hoverElevation: floatingSurface ? tokens.elevationLevel4 : tokens.elevationLevel2
     readonly property real maximumRadius: Math.min(width, height) / 2

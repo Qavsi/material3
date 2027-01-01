@@ -107,7 +107,7 @@ enabled, checked, text, icon ve display sahipliği native `SK.Button`’da kalı
 | Split | `splitLeading`, `splitTrailing`; iki native hedef, tüketicinin native Menu’sü |
 | FAB | `fabSmall`, `fab`, `fabLarge`, `fabExtended` |
 | Inline FAB menu | `fabMenuToggle`, `fabMenuAction`; tüketicide native button/Flickable bileşimi |
-| Tool bar | `floatingToolBar`: içeriğin üstünde yüzen çubuk; kendi tonu, 28 px köşe ve gölge |
+| Tool bar | `floatingToolBar` / `floatingToolBarVibrant`: tam kapsül, standart / renkli yüzey; `dockedToolBar` / `dockedToolBarVibrant`: düz yüzey.  `toolBarAction`, `toolBarActionVibrant`, `toolBarActionFilled`, `toolBarFab`, `toolBarFabVibrant`: açıkça seçilen uyumlu native buton tarifleri |
 | Menu | native `SK.Menu` / `SK.MenuItem`; Material3 renk/ölçü ve tek gölge eşlemesi |
 
 Güncel Qt geometri baseline'ı pinned QmlMaterial'dır: common XS/S/M/L/XL paint

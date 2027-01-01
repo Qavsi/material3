@@ -20,6 +20,7 @@ QtObject {
         readonly property int renderType: root.tokens.iconRenderType
     }
     property string contentRole: "standard"
+    property bool toolbarFab: false
     property real contentOffset: 0
     property bool expanded: false
 }
