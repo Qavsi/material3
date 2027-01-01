@@ -696,6 +696,9 @@ void checkListCards(QQuickWindow &window)
                "outlined passive and interactive Cards use the Theme's decorative outlineVariant");
         expect(disabledStroke.isValid() && disabledStroke != outlineVariant,
                "disabled outlined Card keeps a distinct reduced-emphasis border");
+        outlinedButton->forceActiveFocus(Qt::TabFocusReason);
+        expect(topStroke(outlinedButton) == tokens->property("surfaceForeground").value<QColor>(),
+               "keyboard-focused outlined Card paints the onSurface focus boundary");
         outlinedButton->setEnabled(false);
     }
     row->setProperty("checked", originalChecked);
