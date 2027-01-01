@@ -35,6 +35,7 @@ evidence/                  gerçek çalıştırma kanıtları
 checkout’u bulunmalıdır. Aşağıdaki komutlar ikinci yolu kullanır.
 
 [Material 3 baseline audit](docs/material3-baseline-audit.md): typography, fixed color roles, native dividers, docked toolbar and fractional slider labels.
+[Touch density and opt-in Expressive controls](docs/families/touch-expressive.md) preserve the default desktop recipes.
 
 ## QML tüketimi
 

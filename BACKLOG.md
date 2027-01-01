@@ -25,6 +25,7 @@ Input-family investigations (not confirmed defects):
 
 | ID | Area | Follow-up |
 |---|---|---|
+| SCROLL-001 | Scroll field/time picker | Native ScrollField prototype and Scroll time mode are isolated until real touch selection and 12/24-hour switching are verified. |
 | DEMO-001 | Reference pages | Add the QCM Color, Typography and Shape comparison pages. |
 
 ## Implemented time-picker slice — 2026-10-31
