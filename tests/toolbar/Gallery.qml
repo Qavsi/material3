@@ -76,6 +76,8 @@ SK.ApplicationWindow {
             }
             Fab { objectName: "vibrantFab"; symbol: "add"; SK.StyleVariation.variations: ["toolBarFabVibrant"] }
             Fab { objectName: "standardFab"; symbol: "add" }
+            Fab { objectName: "raisedFab"; symbol: "add"; SK.StyleVariation.variations: ["toolBarFabVibrantRaised"] }
+            Fab { objectName: "raisedStandardFab"; symbol: "add"; SK.StyleVariation.variations: ["toolBarFabRaised"] }
         }
         SK.ToolBar {
             objectName: "docked"

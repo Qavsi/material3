@@ -88,6 +88,10 @@ QtObject {
         Material3FabVariation { name: "fab"; sourceStyle: registrations.sourceStyle; tokens: registrations.tokens },
         Material3FabVariation { name: "toolBarFab"; sourceStyle: registrations.sourceStyle; tokens: registrations.tokens; containerColor: tokens.secondaryContainer; contentColor: tokens.secondaryContainerForeground; parameters.toolbarFab: true },
         Material3FabVariation { name: "toolBarFabVibrant"; sourceStyle: registrations.sourceStyle; tokens: registrations.tokens; containerColor: tokens.tertiaryContainer; contentColor: tokens.tertiaryContainerForeground; parameters.toolbarFab: true },
+        // The canonical toolbar FAB uses level 1. The explicit raised recipes
+        // reuse the regular FAB elevation for an independent, emphasized action.
+        Material3FabVariation { name: "toolBarFabRaised"; sourceStyle: registrations.sourceStyle; tokens: registrations.tokens; containerColor: tokens.secondaryContainer; contentColor: tokens.secondaryContainerForeground },
+        Material3FabVariation { name: "toolBarFabVibrantRaised"; sourceStyle: registrations.sourceStyle; tokens: registrations.tokens; containerColor: tokens.tertiaryContainer; contentColor: tokens.tertiaryContainerForeground },
         Material3FabVariation { name: "fabLarge"; sourceStyle: registrations.sourceStyle; tokens: registrations.tokens; minimumHeight: FabRecipe.largeHeight; minimumIconSize: FabRecipe.largeIconSize; cornerRadius: tokens.radiusExtraLarge },
         Material3FabVariation { name: "fabExtended"; sourceStyle: registrations.sourceStyle; tokens: registrations.tokens; expanded: true },
         Material3FabVariation {

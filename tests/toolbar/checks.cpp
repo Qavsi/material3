@@ -91,6 +91,8 @@ private slots:
                     std::tuple{"filledAction", "primary", "primaryForeground", 20.0},
                     std::tuple{"standardFab", "secondaryContainer", "secondaryContainerForeground", 16.0},
                     std::tuple{"vibrantFab", "tertiaryContainer", "tertiaryContainerForeground", 16.0},
+                    std::tuple{"raisedFab", "tertiaryContainer", "tertiaryContainerForeground", 16.0},
+                    std::tuple{"raisedStandardFab", "secondaryContainer", "secondaryContainerForeground", 16.0},
                     std::tuple{"legacyFab", "primaryContainer", "primaryContainerForeground", 16.0},
                     std::tuple{"legacyToggle", "secondaryContainer", "secondaryContainerForeground", 12.0}}) {
                 QTRY_VERIFY2(plate(name), name);
@@ -100,6 +102,20 @@ private slots:
                 auto rendered = grab(plate(name));
                 QVERIFY(!rendered.isNull());
                 QCOMPARE(rendered.pixelColor(rendered.width() / 2, 2), color(role));
+            }
+            // The raised illustration style is opt-in. The default canonical
+            // toolbar FAB keeps the generated Material 3 level 1 token.
+            for (const auto &[name, elevation] : {
+                    std::pair{"standardFab", 1.0},
+                    std::pair{"vibrantFab", 1.0},
+                    std::pair{"raisedFab", 6.0},
+                    std::pair{"raisedStandardFab", 6.0},
+                    std::pair{"legacyFab", 6.0}}) {
+                QVERIFY(item(name));
+                QTRY_COMPARE(item(name)->height(), 56.0);
+                const auto *shadow = item(name)->findChild<QObject *>("material3.elevation");
+                QVERIFY2(shadow, name);
+                QCOMPARE(shadow->property("baseElevation").toReal(), elevation);
             }
             QCOMPARE(foreground("standardAction"), color("surfaceVariantForeground"));
             QCOMPARE(foreground("vibrantAction"), color("primaryContainerForeground"));

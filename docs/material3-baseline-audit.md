@@ -82,7 +82,11 @@ caption. Qavsi follows the generated token.
 Floating shape is rounded to half its actual shorter dimension; a horizontal
 bar has a 64px default minimum height and 4px default item spacing. A vertical bar can use the same variation
 with an explicit 64px width and a ColumnLayout. The floating elevation is level
-3, adjacent FAB elevation level 1. The docked shape remains flat with 16px
+3, adjacent FAB elevation level 1 as defined by the generated Material 3
+toolbar FAB tokens. The opt-in `toolBarFabRaised` and
+`toolBarFabVibrantRaised` reuse the normal FAB's level 3 elevation for a more
+emphasized independent action (as in the toolbar overview hero illustration).
+They are a raised Qavsi option, not a replacement for the default toolbar FAB. The docked shape remains flat with 16px
 horizontal padding and no elevation. Compact toolbar actions are 40px, with a
 48px implicit hit target in touch mode and an unchanged 40px painted area.
 Selected toolbar toggles use round plates; pressed states retain the native

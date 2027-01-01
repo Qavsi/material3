@@ -116,7 +116,7 @@ Column {
     }
     DemoCard {
         width: parent.width
-        title: qsTr("Floating toolbar · standard and vibrant")
+        title: qsTr("Floating toolbar · standard and vibrant raised FAB")
         tokens: root.tokens
         ColumnLayout {
             width: parent.width
@@ -150,7 +150,7 @@ Column {
                         ToolbarIcon { symbol: "more_vert"; SK.StyleVariation.variations: ["toolBarActionVibrant"] }
                     }
                 }
-                ToolbarIcon { symbol: "add"; SK.StyleVariation.variations: ["toolBarFabVibrant"] }
+                ToolbarIcon { symbol: "add"; SK.StyleVariation.variations: ["toolBarFabVibrantRaised"] }
             }
         }
     }
