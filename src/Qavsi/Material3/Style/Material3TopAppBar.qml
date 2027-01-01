@@ -21,11 +21,14 @@ SK.ToolBar {
     readonly property Material3Theme fallbackTokens: Material3Theme {}
     readonly property bool flexible: variant === Material3TopAppBar.MediumFlexible
         || variant === Material3TopAppBar.LargeFlexible
-    // Material flexible container heights, independent of the native action toolbar.
-    readonly property real expandedHeight: variant === Material3TopAppBar.MediumFlexible
-        ? (supportingText.length > 0 ? 136 : 112)
-        : variant === Material3TopAppBar.LargeFlexible ? (supportingText.length > 0 ? 152 : 120) : 64
-    readonly property bool compactTitle: !flexible || height < 88
+    readonly property real expandedTextHeight: expandedTitle.implicitHeight
+        + (supportingText.length > 0 ? expandedSupporting.implicitHeight : 0)
+    // These Material heights are minima. Wrapped text may need more space.
+    readonly property real expandedHeight: flexible ? Math.max(
+        variant === Material3TopAppBar.MediumFlexible ? (supportingText.length > 0 ? 136 : 112)
+            : (supportingText.length > 0 ? 152 : 120),
+        64 + topPadding + bottomPadding + tokens.spacingSmall + expandedTextHeight) : 64
+    readonly property bool compactTitle: !flexible || expandedContent.height < expandedTextHeight
     readonly property font expandedTitleFont: variant === Material3TopAppBar.LargeFlexible
         ? tokens.displaySmall
         : tokens.headlineMedium
@@ -100,16 +103,19 @@ SK.ToolBar {
             }
             RowLayout { id: actionRow; spacing: 0 }
         }
-        ColumnLayout {
+        Item {
+            id: expandedContent
             visible: root.flexible && !root.compactTitle
             anchors { top: topRow.bottom; left: parent.left; right: parent.right; bottom: parent.bottom
                 leftMargin: root.tokens.spacingSmall; rightMargin: root.tokens.spacingSmall
                 bottomMargin: root.tokens.spacingSmall }
-            spacing: 0
-            Item { Layout.fillHeight: true }
+            // Explicit width anchors keep the text's implicit height valid
+            // even when the compact title temporarily hides this item.
             Text {
+                id: expandedTitle
                 objectName: "material3.appbar.expandedTitle"
-                Layout.fillWidth: true
+                anchors { left: parent.left; right: parent.right
+                    bottom: root.supportingText.length > 0 ? expandedSupporting.top : parent.bottom }
                 text: root.title
                 font: root.expandedTitleFont
                 color: root.tokens.surfaceForeground
@@ -120,7 +126,8 @@ SK.ToolBar {
                 textFormat: Text.PlainText
             }
             Text {
-                Layout.fillWidth: true
+                id: expandedSupporting
+                anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
                 visible: root.supportingText.length > 0
                 text: root.supportingText
                 font: root.variant === Material3TopAppBar.LargeFlexible ? root.tokens.titleMedium : root.tokens.labelLarge

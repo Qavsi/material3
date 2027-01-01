@@ -139,9 +139,10 @@ consumers use the same exported module.
 `Material3TopAppBar` keeps the native ToolBar, adds a page title and native
 navigation/action slots, and is separate from the existing pill-shaped
 action toolbar. Small and Search use a 64px bar; MediumFlexible uses
-112/136px and LargeFlexible 120/152px without/with supporting text.
+112/136px and LargeFlexible 120/152px minimum heights without/with supporting text.
 The caller supplies the scroll position; the flexible bar collapses toward
-64px and applies a surface-container fill when scrolled. It does not take
+64px, switches to the compact title when the expanded title/supporting text
+no longer fit, and applies a surface-container fill when scrolled. It does not take
 ownership of scrolling, navigation state or actions.
 
 ```qml
@@ -168,7 +169,8 @@ network activity. The native Popup docks in larger windows and occupies the
 overlay in compact windows. The input is focused on opening; Up/Down navigate
 enabled results, Enter submits from the editor or selects a focused result,
 Escape dismisses. Selection, the close button and Escape return focus to the
-visible anchor; an outside click does not force focus away from its target. The
+visible anchor unless the caller has already moved focus to another control;
+an outside click does not force focus away from its target. The
 native delegate owns pointer and keyboard activation.
 A result selection emits the index and label and closes the view; it does not
 overwrite the caller's query.

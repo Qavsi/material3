@@ -17,6 +17,7 @@ SK.ApplicationWindow {
     property int edits: 0
     property int submissions: 0
     property int acceptedRanges: 0
+    property bool focusDestinationOnResult: false
     property date startDate: new Date(2026, 0, 5)
     property date endDate: new Date(2026, 0, 9)
 
@@ -48,7 +49,7 @@ SK.ApplicationWindow {
             objectName: "test.searchBar"
             Layout.fillWidth: true
             variant: Material3TopAppBar.Search
-            searchText: selectedText || "Search library"
+            searchText: root.selectedText || "Search library"
             onSearchRequested: search.open()
         }
         Material3TopAppBar {
@@ -66,6 +67,12 @@ SK.ApplicationWindow {
             text: root.startDate.toLocaleDateString(Qt.locale()) + " – " + root.endDate.toLocaleDateString(Qt.locale())
         }
         Item { Layout.fillHeight: true }
+        SK.TextField {
+            id: destination
+            objectName: "test.destination"
+            Layout.fillWidth: true
+            placeholderText: "Opened document"
+        }
     }
     Material3SearchView {
         id: search
@@ -81,6 +88,7 @@ SK.ApplicationWindow {
         onResultActivated: (index, text) => {
             root.selectedResult = index
             root.selectedText = text
+            if (root.focusDestinationOnResult) destination.forceActiveFocus(Qt.OtherFocusReason)
         }
     }
     Material3DateRangePickerDialog {

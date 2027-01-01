@@ -61,9 +61,25 @@ SK.Popup {
         restoreFocusOnClose = false
         if (restore && target) {
             Qt.callLater(() => {
-                if (!root.visible && target && target.visible && target.enabled
-                        && target.Window.window === root.parent?.Window.window)
-                    target.forceActiveFocus(Qt.OtherFocusReason)
+                const window = root.parent?.Window.window
+                if (root.visible || !target || !target.visible || !target.enabled
+                        || !window || target.Window.window !== window)
+                    return
+                const focused = window.activeFocusItem
+                // Native closing can leave focus at the popup, overlay or
+                // window root. Do not reclaim focus claimed by a caller's
+                // activated-result destination (or another control).
+                // ApplicationWindow.contentItem can be a child of Qt's
+                // parentless scene root, which is another native fallback.
+                if (focused?.parent && focused !== target && focused !== window.contentItem
+                        && focused !== root.parent) {
+                    let item = focused
+                    while (item && item !== root.contentItem)
+                        item = item.parent
+                    if (!item)
+                        return
+                }
+                target.forceActiveFocus(Qt.OtherFocusReason)
             })
         }
     }
