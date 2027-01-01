@@ -34,6 +34,8 @@ evidence/                  gerçek çalıştırma kanıtları
 Önkoşul: Qavsi Icons 0.2 Core kurulu olmalı veya kaynak build için kardeş `../icons`
 checkout’u bulunmalıdır. Aşağıdaki komutlar ikinci yolu kullanır.
 
+[Material 3 baseline audit](docs/material3-baseline-audit.md): typography, fixed color roles, native dividers, docked toolbar and fractional slider labels.
+
 ## QML tüketimi
 
 ```qml

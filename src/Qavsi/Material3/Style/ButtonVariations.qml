@@ -27,6 +27,35 @@ QtObject {
                 }
             }
         },
+        // Docked toolbars are flush with their containing pane, not floating pills.
+        SK.StyleVariation {
+            name: "dockedToolBar"
+            toolBar {
+                leftPadding: root.tokens.dockedToolbarHorizontalPadding
+                rightPadding: root.tokens.dockedToolbarHorizontalPadding
+                background {
+                    height: root.tokens.appToolbarHeight
+                    radius: 0
+                    color: root.tokens.surfaceContainer
+                    shadow.visible: false
+                }
+            }
+        },
+        SK.StyleVariation {
+            name: "insetDivider"
+            menuSeparator.leftPadding: root.tokens.dividerInset
+            menuSeparator.rightPadding: root.tokens.dividerInset
+            toolSeparator {
+                leftPadding: root.tokens.dividerInset
+                rightPadding: root.tokens.dividerInset
+                vertical {
+                    leftPadding: 0
+                    rightPadding: 0
+                    topPadding: root.tokens.dividerInset
+                    bottomPadding: root.tokens.dividerInset
+                }
+            }
+        },
         ButtonVariation { name: "filled"; sourceStyle: root.sourceStyle; tokens: root.tokens; containerColor: tokens.primary; contentColor: tokens.primaryForeground },
         ButtonVariation { name: "elevated"; sourceStyle: root.sourceStyle; tokens: root.tokens; containerColor: tokens.surfaceContainerLow; contentColor: tokens.primary; elevated: true },
         ButtonVariation { name: "filledTonal"; sourceStyle: root.sourceStyle; tokens: root.tokens; containerColor: tokens.secondaryContainer; contentColor: tokens.secondaryContainerForeground; checkedContainerColor: tokens.secondary; checkedContentColor: tokens.secondaryForeground },

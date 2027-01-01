@@ -112,6 +112,18 @@ QVariantMap MaterialColorScheme::colors() const
         return m_colors;
     const auto &generated = generatedScheme().value;
     m_colors = {
+        { QStringLiteral("primaryFixed"), QColor::fromRgba(generated.GetPrimaryFixed()) },
+        { QStringLiteral("primaryFixedDim"), QColor::fromRgba(generated.GetPrimaryFixedDim()) },
+        { QStringLiteral("primaryFixedForeground"), QColor::fromRgba(generated.GetOnPrimaryFixed()) },
+        { QStringLiteral("primaryFixedVariantForeground"), QColor::fromRgba(generated.GetOnPrimaryFixedVariant()) },
+        { QStringLiteral("secondaryFixed"), QColor::fromRgba(generated.GetSecondaryFixed()) },
+        { QStringLiteral("secondaryFixedDim"), QColor::fromRgba(generated.GetSecondaryFixedDim()) },
+        { QStringLiteral("secondaryFixedForeground"), QColor::fromRgba(generated.GetOnSecondaryFixed()) },
+        { QStringLiteral("secondaryFixedVariantForeground"), QColor::fromRgba(generated.GetOnSecondaryFixedVariant()) },
+        { QStringLiteral("tertiaryFixed"), QColor::fromRgba(generated.GetTertiaryFixed()) },
+        { QStringLiteral("tertiaryFixedDim"), QColor::fromRgba(generated.GetTertiaryFixedDim()) },
+        { QStringLiteral("tertiaryFixedForeground"), QColor::fromRgba(generated.GetOnTertiaryFixed()) },
+        { QStringLiteral("tertiaryFixedVariantForeground"), QColor::fromRgba(generated.GetOnTertiaryFixedVariant()) },
         { QStringLiteral("tertiary"), QColor::fromRgba(generated.GetTertiary()) },
         { QStringLiteral("tertiaryForeground"), QColor::fromRgba(generated.GetOnTertiary()) },
         { QStringLiteral("tertiaryContainer"), QColor::fromRgba(generated.GetTertiaryContainer()) },

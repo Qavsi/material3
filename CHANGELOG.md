@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Complete the 15 baseline typography roles and fixed/dim color roles.
+- Style native separators and add an opt-in square docked toolbar variant.
+- Preserve fractional Slider and RangeSlider value labels in the control locale.
+
 - Leave no rows behind when a ComboBox is destroyed. They waited for `deleteLater`, and
   StyleKit crashed on them when the application started another QML engine before that.
 

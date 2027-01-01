@@ -67,6 +67,20 @@ QtObject {
     property color outline: root.dynamicColors ? root.colorScheme.colors.outline : (dark ? "#938f99" : "#79747e")
     property color outlineVariant: root.dynamicColors ? root.colorScheme.colors.outlineVariant : (dark ? "#49454f" : "#cac4d0")
     property color shadow: root.dynamicColors ? root.colorScheme.colors.shadow : ("#000000")
+
+    // Fixed roles keep the same static colors in light and dark; MCU resolves dynamic roles.
+    property color primaryFixed: root.dynamicColors ? root.colorScheme.colors.primaryFixed : "#eaddff"
+    property color primaryFixedDim: root.dynamicColors ? root.colorScheme.colors.primaryFixedDim : "#d0bcff"
+    property color primaryFixedForeground: root.dynamicColors ? root.colorScheme.colors.primaryFixedForeground : "#21005d"
+    property color primaryFixedVariantForeground: root.dynamicColors ? root.colorScheme.colors.primaryFixedVariantForeground : "#4f378b"
+    property color secondaryFixed: root.dynamicColors ? root.colorScheme.colors.secondaryFixed : "#e8def8"
+    property color secondaryFixedDim: root.dynamicColors ? root.colorScheme.colors.secondaryFixedDim : "#ccc2dc"
+    property color secondaryFixedForeground: root.dynamicColors ? root.colorScheme.colors.secondaryFixedForeground : "#1d192b"
+    property color secondaryFixedVariantForeground: root.dynamicColors ? root.colorScheme.colors.secondaryFixedVariantForeground : "#4a4458"
+    property color tertiaryFixed: root.dynamicColors ? root.colorScheme.colors.tertiaryFixed : "#ffd8e4"
+    property color tertiaryFixedDim: root.dynamicColors ? root.colorScheme.colors.tertiaryFixedDim : "#efb8c8"
+    property color tertiaryFixedForeground: root.dynamicColors ? root.colorScheme.colors.tertiaryFixedForeground : "#31111d"
+    property color tertiaryFixedVariantForeground: root.dynamicColors ? root.colorScheme.colors.tertiaryFixedVariantForeground : "#633b48"
     readonly property color transparent: Qt.rgba(0, 0, 0, 0)
 
     readonly property real spacingUnit: 4
@@ -398,6 +412,10 @@ QtObject {
 
     readonly property real appToolbarHeight: 64
     readonly property real appToolbarPadding: 8
+    readonly property real dockedToolbarHorizontalPadding: spacingMedium
+    readonly property real dividerThickness: 1
+    readonly property real dividerInset: spacingMedium
+    readonly property real menuDividerPadding: spacingSmall
     readonly property real searchHeight: 56
     readonly property real searchMinimumWidth: 200
     readonly property InputSize searchMetrics: InputSize {
@@ -461,6 +479,7 @@ QtObject {
     readonly property real sliderFocusExpansion: SliderRecipe.focusExpansion
     readonly property real sliderFocusWidth: SliderRecipe.focusWidth
     readonly property real sliderValueMinimum: SliderRecipe.valueMinimum
+    readonly property real sliderValueHorizontalPadding: spacingSmall
     readonly property real sliderValueGap: SliderRecipe.valueGap
     readonly property real sliderStopDiameter: SliderRecipe.stopDiameter
     readonly property int sliderMaxVisibleStops: SliderRecipe.maxVisibleStops
@@ -604,10 +623,30 @@ QtObject {
     readonly property real displayLargeLineHeight: 64
     readonly property font displayLarge: Qt.font({ family: root.effectiveFontFamily,
         pixelSize: 57, weight: Font.Normal, letterSpacing: -0.25 })
+    readonly property font displayMedium: Qt.font({ family: root.effectiveFontFamily,
+        pixelSize: 45, weight: Font.Normal, letterSpacing: 0 })
+    readonly property font displaySmall: Qt.font({ family: root.effectiveFontFamily,
+        pixelSize: 36, weight: Font.Normal, letterSpacing: 0 })
+    readonly property font headlineLarge: Qt.font({ family: root.effectiveFontFamily,
+        pixelSize: 32, weight: Font.Normal, letterSpacing: 0 })
     readonly property font headlineMedium: Qt.font({ family: root.effectiveFontFamily,
         pixelSize: 28, weight: Font.Normal, letterSpacing: 0 })
     readonly property font headlineSmall: Qt.font({ family: root.effectiveFontFamily,
         pixelSize: 24, weight: Font.Normal, letterSpacing: 0 })
+
+    // QFont cannot represent line height. Multiline Text can bind these metrics
+    // with Text.FixedHeight; native controls keep their existing font line box.
+    readonly property real displayMediumLineHeight: 52
+    readonly property real displaySmallLineHeight: 44
+    readonly property real headlineLargeLineHeight: 40
+    readonly property real headlineMediumLineHeight: 36
+    readonly property real headlineSmallLineHeight: 32
+    readonly property real titleLargeLineHeight: 28
+    readonly property real titleMediumLineHeight: 24
+    readonly property real titleSmallLineHeight: 20
+    readonly property real bodyMediumLineHeight: 20
+    readonly property real labelLargeLineHeight: 20
+    readonly property real labelSmallLineHeight: 16
 
     readonly property real hoverOpacity: 0.08
     readonly property real interactionOpacity: 0.10

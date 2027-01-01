@@ -65,6 +65,48 @@ Column {
     }
     DemoCard {
         width: parent.width
+        title: qsTr("Dividers and docked toolbar")
+        tokens: root.tokens
+        ColumnLayout {
+            width: parent.width
+            SK.Label { text: qsTr("Full-width divider") }
+            SK.ToolSeparator {
+                objectName: "comparison.divider.full"
+                orientation: Qt.Horizontal
+                Layout.fillWidth: true
+            }
+            SK.Label { text: qsTr("Inset divider") }
+            SK.ToolSeparator {
+                objectName: "comparison.divider.inset"
+                orientation: Qt.Horizontal
+                Layout.fillWidth: true
+                SK.StyleVariation.variations: ["insetDivider"]
+            }
+            SK.MenuSeparator {
+                objectName: "comparison.divider.menu"
+                Layout.fillWidth: true
+            }
+            SK.ToolBar {
+                objectName: "comparison.toolbar.docked"
+                Layout.fillWidth: true
+                SK.StyleVariation.variations: ["dockedToolBar"]
+                RowLayout {
+                    anchors.fill: parent
+                    spacing: root.tokens.spacingSmall
+                    SK.Button { text: qsTr("Edit"); SK.StyleVariation.variations: ["ghost"] }
+                    SK.ToolSeparator {
+                        objectName: "comparison.divider.vertical"
+                        orientation: Qt.Vertical
+                        Layout.fillHeight: true
+                    }
+                    SK.Button { text: qsTr("Preview"); SK.StyleVariation.variations: ["ghost"] }
+                    Item { Layout.fillWidth: true }
+                }
+            }
+        }
+    }
+    DemoCard {
+        width: parent.width
         title: qsTr("Bottom sheets")
         tokens: root.tokens
         RowLayout {

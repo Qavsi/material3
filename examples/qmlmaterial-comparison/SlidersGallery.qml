@@ -115,6 +115,15 @@ Column {
                     SliderSupport.labelBehavior: SliderSupport.LabelVisible
                     Accessible.name: qsTr("Value label always")
                 }
+                Caption { text: qsTr("Fractional value") }
+                SK.Slider {
+                    objectName: "comparison.slider.fractional"
+                    width: parent.width
+                    from: 0; to: 1; value: 0.25; stepSize: 0.05
+                    snapMode: SK.Slider.SnapAlways
+                    SliderSupport.labelBehavior: SliderSupport.LabelVisible
+                    Accessible.name: qsTr("Fractional value")
+                }
                 Caption { text: qsTr("Range") }
                 SK.RangeSlider {
                     objectName: "comparison.range.continuous"

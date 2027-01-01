@@ -475,6 +475,56 @@ SK.Style {
         }
     }
 
+    // Both native separator types use the decorative outlineVariant role.
+    // ToolSeparator supplies orientation; layout owns the length.
+    menuSeparator {
+        leftPadding: 0
+        rightPadding: 0
+        topPadding: root.tokens.menuDividerPadding
+        bottomPadding: root.tokens.menuDividerPadding
+        background { visible: false; width: 0; height: 0; margins: 0 }
+        indicator {
+            visible: true
+            opacity: 1
+            width: root.tokens.dividerThickness
+            height: root.tokens.dividerThickness
+            fillWidth: true
+            fillHeight: false
+            alignment: Qt.AlignCenter
+            margins: 0
+            radius: 0
+            color: root.tokens.outlineVariant
+            border.width: 0
+            gradient: null
+            shadow.visible: false
+            foreground.visible: false
+        }
+    }
+    toolSeparator {
+        padding: 0
+        background { visible: false; width: 0; height: 0; margins: 0 }
+        indicator {
+            visible: true
+            opacity: 1
+            width: root.tokens.dividerThickness
+            height: root.tokens.dividerThickness
+            fillWidth: true
+            fillHeight: false
+            alignment: Qt.AlignCenter
+            margins: 0
+            radius: 0
+            color: root.tokens.outlineVariant
+            border.width: 0
+            gradient: null
+            shadow.visible: false
+            foreground.visible: false
+        }
+        vertical {
+            indicator.fillWidth: false
+            indicator.fillHeight: true
+        }
+    }
+
     toolBar {
         padding: root.tokens.appToolbarPadding
         spacing: root.tokens.spacingSmall

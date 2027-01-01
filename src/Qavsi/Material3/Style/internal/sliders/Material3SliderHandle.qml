@@ -74,7 +74,7 @@ Item {
     Item {
         id: bubble
         objectName: "material3.sliderValueIndicator"
-        width: Math.max(root.tokens.sliderValueMinimum, valueLabel.implicitWidth)
+        width: Math.max(root.tokens.sliderValueMinimum, valueLabel.implicitWidth + 2 * root.tokens.sliderValueHorizontalPadding)
         height: Math.max(root.tokens.sliderValueMinimum, valueLabel.implicitHeight)
         x: root.horizontal ? (root.width - width) / 2 : -width - root.tokens.sliderValueGap
         y: root.horizontal ? -height - root.tokens.sliderValueGap : (root.height - height) / 2
@@ -93,7 +93,10 @@ Item {
         Text {
             id: valueLabel
             anchors.centerIn: parent
-            text: Math.round(root.slider ? root.slider.valueAt(root.slider.position) : root.range.valueAt(root.node.position))
+            // Use Qt's native position-to-value mapping (also during live:false drags).
+            // General format preserves fractional steps without exposing binary float noise.
+            text: (root.slider ? root.slider.valueAt(root.slider.position) : root.range.valueAt(root.node.position))
+                .toLocaleString(root.control.locale, "g", 12)
             textFormat: Text.PlainText
             font: root.tokens.labelMedium
             color: root.tokens.inverseSurfaceForeground
