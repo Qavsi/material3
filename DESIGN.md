@@ -392,7 +392,7 @@ API'si, OS tercihi ve test girdisi korunur.
 
 
 `Material3Theme.dynamicColors` varsayılan `false` olarak mevcut MDC-Android
-light/dark rol değerlerini korur. `true` olduğunda 34 semantik renk rolü,
+light/dark rol değerlerini korur. `true` olduğunda ilk 34 semantik rol ve eklenen 12 fixed rol olmak üzere 46 renk rolü,
 kit içindeki Google Material Color Utilities C++ hesaplayıcısına bağlanır.
 Geometri, typografi, disabled alpha, ripple/focus ve software painter sözleşmesi
 değişmez. Her rol normal QML binding'idir: caller'ın açık renk veya canlı binding
@@ -429,8 +429,7 @@ açar; seed `#bee7fd`, scheme `Neutral`, contrast0 ile QCM'nin varsayılanına e
 QCM'nin palette üretimi contrast0 sabitler; farklı contrast seviyelerinde QCM
 eşliği iddia edilmez. Bağımsız fixture, gerçek derlenmiş `MdColorMgr` üzerinden
 üç seed ×dokuz scheme ×light/dark54 senaryo kaydeder; her senaryoda 34 rol
-ARGB düzeyinde karşılaştırılır. Ham QCM çıktısı62 rol içerir; fixed/legacy/neutral
-palette örneklerinin tümünün kit rolü olarak sunulduğu anlamına gelmez. [Referans kanıtı](evidence/material-color-reference.json).
+ARGB düzeyinde karşılaştırılır. Buna ek olarak 12 fixed/fixed-dim/on-fixed/on-fixed-variant rolü ayrı statik ve dinamik sözleşme testine sahiptir. Ham QCM çıktısı62 rol içerir; legacy/neutral palette örneklerinin tümünün kit rolü olarak sunulduğu anlamına gelmez. [Referans kanıtı](evidence/material-color-reference.json).
 
 Appearance distinguishes current semantic roles from a second, fixed Tone 50
 row. Semantic samples retain their Theme foreground pairs. Tone samples read
@@ -1013,8 +1012,7 @@ centers in the collapsed column and uses the destination leading inset when
 expanded. Horizontal destination content follows StyleKit text alignment and
 mirrors its leading edge in RTL; checked state drives the same 400/24 filled icon
 policy in both rail modes.
-Selection and text survive responsive presentation changes. SearchView overlays,
-QCM runtime integration and automatic application navigation are outside this API.
+Selection and text survive responsive presentation changes. Material3SearchView adds native focused search results as a separate caller-owned Popup. QCM runtime integration and automatic application navigation remain outside this API.
 
 ### Pickers and carousel
 

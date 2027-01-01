@@ -181,8 +181,7 @@ native drawer, choose a palette and seed through actual pointer/keyboard input,
 toggle brightness, preserve an existing TextField and caller text, then dismiss
 and reopen with the same selection. Control names belong to the comparison app.
 The existing Theme oracle covers 3 seeds x 9 schemes x light/dark at QCM's
-contrast=0, with exact ARGB for 34 roles. Fixed static-role references come from
-the pinned MDC XML. No per-control/palette/renderer timing matrix is introduced.
+contrast=0, with exact ARGB for the original 34 roles. A separate test checks all 12 added fixed role names in both static modes, dynamic MCU exposure and seed changes; it does not assert QCM parity for these added roles. The 15 baseline type roles are also checked at the public Theme seam. The original static-role fixture remains from the pinned MDC XML. No per-control/palette/renderer timing matrix is introduced.
 
 The appearance popup and its variation readers are constructed with the window,
 before the first Theme reset. Qt 6.12 iterates its raw reader registry across

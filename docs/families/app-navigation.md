@@ -113,7 +113,7 @@ public controls continue using StyleKit. Modal navigation uses a 0.32 scrim;
 nonmodal details has no dimming. Position transitions are a 300ms OutCubic Qt
 adaptation. Reduced motion, StyleKit transitions, hidden/minimized windows disable
 animation. Rectangles render directly on software; no shader, layer or SDK patch
-is introduced. QCM's spring/drag reveal and SearchView overlay are not claimed.
+is introduced. QCM's exact spring/drag reveal is not claimed; a separate native Material3SearchView supplies the popup described below.
 
 ## Verification
 
