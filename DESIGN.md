@@ -70,12 +70,12 @@ taşımak yerine typed `SmallButtonParameters`, `DelegateStyle.data` ile aktarı
 | Typography | Label Large 14 logical px, Medium/500, tracking 0.1 |
 | Light | primary `#6750a4`, foreground `#ffffff`, surface `#fef7ff` |
 | Dark | primary `#d0bcff`, foreground `#381e72`, surface `#141218` |
-| Hover | primary üstünde foreground %8 state layer |
+| Hover | primary üstünde foreground %8 state layer ve level 1 gölge |
 | Focus | klavye `visualFocus` için foreground %10 state layer |
-| Pressed / ripple | QCM foreground %12 base + %12 shader layer; pointer konumundan, klavyede merkezden |
-| Ripple hareketi | QCM:450ms OutCubic→0.4 hold;350ms OutCubic→1 release;150+150ms fade |
+| Pressed / ripple | Tek %10 foreground katmanı, pointer konumundan, klavyede merkezden |
+| Ripple hareketi | 75 ms giriş, 225 ms yayılma, 150 ms çıkış |
 | Focus ring | Qt erişilebilirlik uyarlaması: primary, 2 logical px çizgi, 2 px dış boşluk |
-| Disabled | on-surface %12 container / %38 label; native input kapısı |
+| Disabled | on-surface %10 container / %38 label; native input kapısı |
 
 **Açık sapmalar:** Label Large'ın resmi line-height'ı 20'dir; Qt'nin native
 IconLabel/QFont satır kutusu kullanılır, exact line-height zorlanmaz. QFont 0.1
@@ -125,14 +125,14 @@ normal QML `implicitWidth/implicitHeight` alanları yeniden yazılmaz.
 
 | Icon boyutu | Native hedef | Optical plate | Her kenarda inset | İkon | Checked / pressed radius |
 |---|---|---|---|---|---|
-| XS | 40 | 30 | 5 | 22 | 12 / 8 |
+| XS | 40 | 32 | 4 | 20 | 12 / 8 |
 | S | 48 | 40 | 4 | 24 | 12 / 8 |
 | M | 64 | 56 | 4 | 24 | 16 / 12 |
 | L | 104 | 96 | 4 | 32 | 28 / 16 |
 | XL | 144 | 136 | 4 | 40 | 28 / 16 |
 
-XS için referans dış hedefi 38'dir; Qavsi minimum 40 politikası inset'i 5 yapar.
-Diğer ölçüler referansın 4 px dış inset'ini izler. Caller açık width/height
+XS simge 20 px, Narrow/Default/Wide yüzeyler 28/32/40 px genişliğindedir.
+Caller açık width/height
 bağlarsa background native inset'lerin içinde büyür: S için 100×80 hedef,
 92×72 plate üretir. Width/height binding'leri canlı kalır; plate sabit 40'a
 zorlanmaz. Narrow/Default/Wide S plate genişlikleri 32/40/52, dış genişlikleri
@@ -195,7 +195,7 @@ input gate kapanır; görünür çıkış animasyonunun bitmesi beklenmez.
 
 `Material3Theme` menü sequence/spatial/effect sürelerini 400/200/100 ms olarak
 sunar. Bunlar pinned QmlMaterial referansından alınan Qt hareket uyarlamalarıdır;
-resmi Google motion token'ı veya ripple'ın450/350/150ms süreleriyle aynı tarif
+resmi Google motion token'ı veya ripple'ın 75/225/150 ms süreleriyle aynı tarif
 sayılmaz. Tema, `effectiveReducedMotion` ve software painter yolu korunur;
 azaltılmış harekette reveal, genişlik ve opacity anlık son değerine gider.
 
@@ -204,12 +204,9 @@ bu yüzden tüketicide `font: root.tokens.titleMedium` ile açıkça bağlanır
 (16 px / 500); aynı kitin Theme verisidir. Genel font/padding binding'lerine
 imperatif yazılmaz, demo'ya style koşulu eklenmez, Qt SDK'sı değiştirilmez.
 
-Ripple artık QCM'nin iki katmanını source-over birleştirir: press base %12,
-shader %12. Eski tek-alpha %10 yaklaşımı bu kullanıcı isteğiyle değiştirilmiştir.
-Hover %8 ve keyboard focus %10 durumu korunur; release sırasında base bu duruma
-150ms'de döner, ardından shader150ms'de söner. İki alpha doğrudan toplanmaz;
-premultiplied source-over uygulanır. Bu QCM/Skia davranışıdır, MDC button'ın
-native RippleDrawable implementasyonunu kopyaladığımız iddia edilmez.
+Basma vurgusu tek katmanda %10 opaklığa ulaşır. Bırakınca hover %8,
+klavye odağı %10 opaklığa döner. Devre dışı dolu düğmeler %10 onSurface
+kullanır. Filled tonal düğmeler ve Switch track için %12 korunur.
 
 Klavye halkası yalnız enabled ve `visualFocus` durumunda görünür; mouse/touch
 focus'u halka üretmez. Qt'nin [visualFocus sözleşmesi](https://doc.qt.io/qt-6/qml-qtquick-controls-control.html#visualFocus-prop)
@@ -224,7 +221,7 @@ tarifleri aşağıdaki variation sözleşmesine aittir.
 sonucunun OR birleşimidir. Sistem azaltılmış hareket istiyorsa caller `false`
 vererek animasyonu açamaz. [Qt 6.12 public motionPreference](https://doc.qt.io/qt-6/qaccessibilityhints.html#motionPreference-prop)
 değişiklikleri izlenir; hareket azaltıldığında ripple genişlemesi/sönmesi ve noise durur,
-pressed state %12 base ile anlık/statik kalır. Disable, hide ve cancel yolları aktif ripple'ı
+pressed state %10 base ile anlık/statik kalır. Disable, hide ve cancel yolları aktif ripple'ı
 temizler; tercih aktif press sırasında da değiştirilebilir.
 
 ## Fallback ve kapsam sınırı
@@ -505,28 +502,22 @@ provider seçimi uygulamada kalır. QT_QML_OUTPUT_DIRECTORY parent'a uyar; zorun
 provider eklentisi standart QML modül dizininde bulunur. Source/installed aynı
 target/API'leri kullanır. SDK, Merce/MButton veya diğer stiller değiştirilmez.
 
-## QCM realistic ripple
+## Material 3 ripple
 
-Kaynak pinned QCM RippleSkia.qml ve assets/shader/ripple.frag'dır. Shader,
-Skia/AOSP soft-circle wave, ring, triangle noise, dört sparkle bandı ve üç dönen
-circle-grid turbulence hesabını taşır. Basma450ms OutCubic ile progress0.4'e
-gider; hold bu değerde kalır. Bırakma350ms OutCubic→1, sonra0. Eşzamanlı base
-fade150ms + shader opacity fade150ms'dir. Kuyruk sırasında yeniden basma mevcut
-progress'i sıfırlamaz; yeniden0.4'e gider. Metal noise phase0→7000/214,7000ms loop
-yalnız görünür shader dalgasında çalışır; painter hold boşuna frame üretmez.
+[AndroidX StateLayerTokens](https://github.com/androidx/androidx/blob/androidx-main/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/StateLayerTokens.kt)
+basma ve odak için %10, hover için %8 verir.
+[AndroidX ortak ripple](https://github.com/androidx/androidx/blob/androidx-main/compose/material/material-ripple/src/commonMain/kotlin/androidx/compose/material/ripple/RippleAnimation.kt)
+gibi opaklık 75 ms içinde artar. Yarıçap 225 ms içinde
+FastOutSlowIn eğrisiyle büyür. Başlangıç yarıçapı uzun kenarın %30'u,
+bitiş yarıçapı köşegenin yarısı artı 8 px olur. Kısa dokunuş dalgayı
+tam opaklığa getirir. Yayılma ve basma tamamlanınca 150 ms çıkış başlar.
+Yeni basış önceki dalgayı sıfırlar. Basılı beklerken sürekli animasyon çalışmaz.
 
-Pasif PointHandler pozisyonu gözler; native AbstractButton pressed/canceled/
-clicked/focus sahipliği değişmez. Cancel/disable/hide/minimize etkisi temizler.
-Klavye başlangıcı merkezdedir. Renk/tema değişiminde aynı renderer kalır.
-Reduced motion dalga/noise yerine statik base kullanır; release hemen temizler.
-QCM'nin debugOpacity0.85 fixture'ı runtime hedef değildir; runtime0.12'dir.
-
-Wave center touch'tan yüzey merkezine clamp(2*progress) ile ilerler; radius en
-uzak köşeye olan mesafedir. Shader, var olan dört-corner SDF maske ve tek quad
-kullanır. Sıfır radius/boyut koruması ve Qt'nin zaten premultiplied color uniform'u
-için tek alpha çarpımı uygulanır. Software, aynı center/progress/fade/base ile
-public QPainter radial gradient kullanır; sparkle noise yoktur. Cubic kenar
-8 segmentle yaklaşık çizilir; Metal/software piksel eşliği iddia edilmez.
+Pasif PointHandler başlangıç noktasını izler. Klavye dalgası merkezden başlar.
+Native AbstractButton etkinleştirme ve iptal sinyallerini yönetir.
+Hareket azaltıldığında tek statik vurgu kullanılır.
+Metal dört köşeli maske ve yayılma sırasında QCM parıltısı kullanır.
+Software painter aynı maskeye bir daire çizer. İki yolun kenar yumuşatması farklıdır.
 
 Yeni Skia/QCM runtime bağımlılığı yoktur. QCM MIT, AOSP Apache-2.0 ve Skia driver
 BSD bildirimleri third_party/ripple-reference içinde tutulur ve kuruluma girer.
@@ -627,9 +618,7 @@ Qt's non-notifiable internal label color. Persistent selected container color
 stays in StyleKit mapping; hover/focus/press alpha belongs to the feedback
 layer, so no interaction tint is applied twice.
 
-QCM 0.6.1 Menu press opacity is 0.10 and each press resets wave progress/phase.
-Button press opacity stays 0.12 and repress continues its current expansion.
-The common 450/350ms expansion/release and 150+150ms fade recipe stays intact.
+Menu items and buttons share 10% press opacity and restart on each press.
 PointHandler observes input passively; native MenuItem owns activation and
 keyboard navigation. Disabled/hidden/minimized/reduced-motion states stop the
 animated wave. Reduced motion retains a static press state layer.
@@ -835,7 +824,7 @@ Reference: QmlMaterial 0.6.1, `191260585a829ee4ae2c99e6232b7145b5c34474`:
   LabelMedium because Qt 6.12 has no variation-level fonts slot.
 - Native SK.Switch owns checked/position, pointer, keyboard and mirrored drag
   behavior. The indicator paints a 52x32 track, 16px unchecked /24px checked or
-  icon thumb, and 28px pressed thumb. The hidden background retains its natural
+  icon thumb, and 28px pressed thumb inside a 40px state layer. The hidden background retains its natural
   dimensions because native Switch implicitWidth does not include the indicator.
   Icons use native icon.name/source/width/height/color unchanged. Qt 6.12's switch
   has no StyleKit icon slot/default ink: icon consumers explicitly bind its size
@@ -875,6 +864,7 @@ The native `SK.CheckBox` mapping follows QCM 0.6.1
 `CheckShape.qml` and `src/style/check_box_state.cpp`. The generated recipe owns
 an18px indicator and40px state layer. Theme owns LabelLarge, padding8/15,
 spacing8, primary/onPrimary selected ink and onSurfaceVariant/onSurface outline.
+Press ink is primary when unchecked and onSurface when checked or mixed.
 Disabled ink uses onSurface at0.38, with surface for the selected mark.
 
 One private Shape draws QCM's fill, hollow outline, tick and indeterminate dash;

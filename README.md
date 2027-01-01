@@ -70,10 +70,10 @@ Normal, text-only native `SK.Button`, pointer konumundan veya klavyede merkezden
 yayılan ripple ve yalnız klavye focus'unda dış halka alır. Internal background
 delegate ve pasif `PointHandler`, button'ın input/focus/activation sahipliğini
 değiştirmez; caller font, ölçü, padding, spacing ve callback bağları korunur.
-Ripple QCM gibi450ms `OutCubic` ile %40'a genişleyip basılıyken bekler;
-bırakınca350ms'de tamamlanır ve150+150ms katman fade'iyle söner. 2 px primary halka ve 2 px
-dış boşlukla birlikte bu süreler Qt uyarlamasıdır; resmi MDC button motion/ring
-ölçüsü olarak sunulmaz. Ayrıntılar ve pinned kaynaklar [DESIGN.md](DESIGN.md) içindedir.
+Basma dalgası 75 ms içinde %10 opaklığa ulaşır. 225 ms içinde yüzeyi kaplar.
+Kısa dokunuşta da yayılma tamamlanır. Bırakınca dalga 150 ms içinde söner.
+Hover ve klavye odağı, basma rengiyle üst üste binmeden geri gelir.
+Kaynaklar ve Qt uyarlamaları [DESIGN.md](DESIGN.md) içinde yer alır.
 
 `Material3Style.reducedMotion` bool girdisi varsayılan `false` değerindedir;
 `true` statik pressed feedback seçer. `effectiveReducedMotion`, bu girdi ile
@@ -213,10 +213,9 @@ Narrow/Default/Wide. The kit retains the public XS–XL roles in both families.
 Routine tests cover public control behavior and caller bindings; exhaustive
 size/shape comparison is separate. See [TESTING.md](TESTING.md).
 
-Standalone icon plate/native hedef ölçüleri XS 30/40, S 40/48, M 56/64, L 96/104,
-XL 136/144'tür. Native StyleKit background margins inset'lere eşlenir: XS 5,
-diğerleri 4; padding 8, spacing 0. XS'nin referans 38 hedefi yerine minimum 40 Qavsi
-uyarlamasıdır. Caller width/height binding'leri korunur; örneğin S 100×80 içinde
+Standalone icon plate/native hedef ölçüleri XS 32/40, S 40/48, M 56/64, L 96/104,
+XL 136/144'tür. XS simge boyutu 20, Narrow/Default/Wide genişlikleri 28/32/40 px.
+Varsayılan inset 4 px, padding 8 px ve spacing 0. Caller width/height binding'leri korunur; örneğin S 100×80 içinde
 plate 92×72 olur. Kit normal QML implicit ölçülerini yeniden yazmaz.
 
 Standard checked yüzey transparent/primary ink; Filled/Tonal toggle unchecked
@@ -434,11 +433,9 @@ font ve FILL çizimi sağlayıcıya, checked→filled politikası stile aittir.
 Bare Qt icon.name ve icon.source desteği değişmez. Native source bridge yerel/qrc
 varlıklara yöneliktir; SF/FontAwesome sağlayıcıları bu dilime dahil değildir.
 
-QCM realistic ripple: Metal shader wave/ring/sparkle/turbulence matematiğini
-doğrudan uyarlar. Software painter aynı yumuşak dalga ve input zamanlamasını
-korur; sparkle noise çizmez. Hold sırasında yalnız Metal noise phase animasyonu
-çalışır. Reduced motion statik %12 base kullanır. Skia/QCM kitaplığı bağlanmaz;
-kaynak/lisans kayıtları third_party/ripple-reference altında kuruluma dahildir.
+Metal shader ve software painter aynı basma opaklığını ve zamanlamayı kullanır.
+Metal yalnızca yayılma sırasında parıltı çizer. Reduced motion statik %10 vurgu kullanır.
+Skia/QCM kitaplığı bağlanmaz. Kaynak/lisans kayıtları third_party/ripple-reference altında kuruluma dahildir.
 
 
 ### QCM button elevation
@@ -463,8 +460,7 @@ Menü yüzeyi `surfaceContainer`, satırlar LabelLarge kullanır. Menü minimumu
 bütün değerler Theme token'larından gelir. Klavye, seçim ve kapanış native
 `SK.Menu`'de kalır. Inline FAB menüsünün `+ / ×` tetikleyicisi 6/8 elevation
 alır; eylem satırları düz kalır. Menü item ripple
-Metal'de mevcut shader, software'da mevcut painter ile çizilir. Butonun %12
-press davranışı korunur; QCM 0.6.1 menü tarifi %10 kullanır. Native popup hareketi
+Metal'de mevcut shader, software'da mevcut painter ile çizilir. Menü ve buton aynı %10 basma vurgusunu kullanır. Native popup hareketi
 için `enter: Material3MenuEnterTransition { control: menu }` ve
 `exit: Material3MenuExitTransition { control: menu }` açıkça bağlanır. Süre/easing
 Theme'den gelir; kontrol `SK.Menu` kalır. Public Qt API sınırları ve mid-motion

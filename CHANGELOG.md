@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Use a single 10% pressed state and finish quick taps before fading. Match the
+  AndroidX common ripple timings on Metal and software, including static reduced motion.
+- Correct XS icon sizes, Switch feedback, CheckBox press colors, disabled button
+  fills and the native navigation icon color binding.
+
 - Complete the 15 baseline typography roles and fixed/dim color roles.
 - Add native focused search, flexible top app bars, range-date selection, opt-in touch density and expressive button/connected input recipes, plus ScrollField and Scroll time mode.
 - Style native separators and add an opt-in square docked toolbar variant.
