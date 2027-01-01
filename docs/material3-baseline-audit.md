@@ -41,3 +41,22 @@ Text {
 ```
 
 Native control line boxes and the default application font remain unchanged. The extra typography metrics are available to multiline text explicitly. Application actions, arrangement, selection and model remain application-owned.
+
+## Coverage map and limits
+
+This audit starts from public `ffebb542ad47fc4a793746d8b38e907f9393fb9d`. Names alone do not establish parity; the kit is a Qt desktop implementation with documented opt-in variations and native APIs.
+
+| Official component area | Existing native kit / baseline coverage | Limits |
+| --- | --- | --- |
+| Buttons, icon buttons, FAB, extended FAB, segmented buttons | Native StyleKit Button variations, ButtonGroup, explicit content helper, busy-button feedback | QCM desktop measurements retained; Google's 48dp touch area needs a separate touch policy. Expressive groups, split buttons and FAB menu exist as adaptations, not exact Android motion equivalents. |
+| Checkboxes, radio buttons, switches | Native controls with selection, keyboard/disabled behavior and visual feedback | Full cross-device accessibility audit remains separate. |
+| Chips, badges | Assist/filter/input/suggestion and native Label-based badge recipes | The newer Expressive split/connected/slot treatment is not fully equivalent across platforms. |
+| Sliders, progress indicators | Native Slider/RangeSlider, progress/busy visual factories, fractional label correction | No universal product-specific value/units formatter; wavy progress/morphing loading are adapted. |
+| Cards, lists, dividers | Filled/elevated/outlined card variants, list delegates, native semantic separators | Native views own list models, interaction and virtualization. Expressive segmented lists may require new recipes. |
+| Menus and inputs | Native Menu/MenuItem, ComboBox, text fields and text area, keyboard focus | Native selection/input preserved; full Expressive menu gaps and text-field visual-state variants are not blanket claims. |
+| Navigation, tabs, toolbar | Responsive rail/drawer and destination recipe, tab variants, floating/pill/docked toolbar | Full native adaptive pane behavior depends on the consuming app. |
+| Feedback | Modal Dialog, tooltip, Snackbar | Full-screen Android navigation and platform gestures are not a desktop requirement. |
+| Date/time and carousel | Date/time picker and dialog, native carousel adapters | Platform-specific gestures/scroll physics and all picker layouts are not identical to Android. |
+| Sheets | Native bottom Drawer with standard/modal behavior; native side sheet | The bottom sheet is compact/mobile-oriented and stays attached to the bottom edge. On desktop, choose side sheet, context menu or dialog instead; no claim of a detached desktop bottom sheet. |
+
+[Material desktop components guidance](https://m3.material.io/foundations/desktop/components) calls for adaptable geometry rather than stretched mobile layouts. The 2026 Expressive additions, including new chip/list/menu styles, expanded text field and time picker variants and scroll fields, are separate opt-in work, not a reason to replace native Qt controls or silently change established application styles.
