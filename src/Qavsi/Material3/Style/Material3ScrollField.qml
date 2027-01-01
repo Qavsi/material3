@@ -4,7 +4,7 @@ import QtQuick.Controls.Basic as Basic
 import Qt.labs.StyleKit as SK
 import Qavsi.Material3.Theme
 
-// Native Tumbler owns scrolling, snapping, wheel and keyboard input.
+// Native Tumbler owns drag scrolling and snapping; discrete input shares the selection request.
 FocusScope {
     id: root
     property list<string> values
@@ -31,19 +31,19 @@ FocusScope {
             indexChangeRequested(index)
     }
     function syncIndex(): void {
-        if (currentIndexValid && currentIndex < wheel.count && wheel.currentIndex !== currentIndex) {
+        if (currentIndexValid && currentIndex < tumbler.count && tumbler.currentIndex !== currentIndex) {
             syncing = true
-            wheel.currentIndex = currentIndex
-            wheel.positionViewAtIndex(currentIndex, Basic.Tumbler.Center)
+            tumbler.currentIndex = currentIndex
+            tumbler.positionViewAtIndex(currentIndex, Basic.Tumbler.Center)
             syncing = false
         }
     }
     function initializeWheel(): void {
-        if (wheel.count !== values.length) return
-        if (currentIndexValid && currentIndex < wheel.count) {
+        if (tumbler.count !== values.length) return
+        if (currentIndexValid && currentIndex < tumbler.count) {
             syncing = true
-            wheel.currentIndex = currentIndex
-            wheel.positionViewAtIndex(currentIndex, Basic.Tumbler.Center)
+            tumbler.currentIndex = currentIndex
+            tumbler.positionViewAtIndex(currentIndex, Basic.Tumbler.Center)
             syncing = false
         }
         ready = true
@@ -57,9 +57,10 @@ FocusScope {
     }
     function focusInput(): void {
         if (inputMode) editor.forceActiveFocus(Qt.TabFocusReason)
-        else wheel.forceActiveFocus(Qt.TabFocusReason)
+        else tumbler.forceActiveFocus(Qt.TabFocusReason)
     }
     onCurrentIndexChanged: { syncIndex(); editor.text = currentText }
+    onCurrentTextChanged: if (editor) editor.text = currentText
     onValuesChanged: { ready = false; Qt.callLater(initializeWheel) }
     onInputModeChanged: {
         if (inputMode) editor.text = currentText
@@ -71,13 +72,13 @@ FocusScope {
         anchors.fill: parent
         radius: root.tokens.radiusLarge
         color: root.enabled ? root.tokens.surfaceContainerLowest : root.tokens.disabledContainer
-        border.width: wheel.activeFocus && !root.inputMode ? root.tokens.focusRingWidth : 0
+        border.width: tumbler.activeFocus && !root.inputMode ? root.tokens.focusRingWidth : 0
         border.color: root.tokens.primary
         visible: !root.inputMode
         Accessible.ignored: true
     }
     Basic.Tumbler {
-        id: wheel
+        id: tumbler
         objectName: "material3.scrollField.tumbler"
         anchors.centerIn: parent
         width: parent.width
@@ -88,6 +89,7 @@ FocusScope {
         wrap: root.wrap && count > 1
         focus: !root.inputMode
         background: null
+        wheelEnabled: false // The WheelHandler owns discrete wheel selection.
         Accessible.role: Accessible.SpinBox
         Accessible.name: root.label
         Accessible.description: root.currentText
@@ -105,13 +107,13 @@ FocusScope {
             id: option
             required property int index
             required property string modelData
-            width: wheel.width
-            height: wheel.height / wheel.visibleItemCount
+            width: tumbler.width
+            height: tumbler.height / tumbler.visibleItemCount
             Text {
                 anchors.fill: parent
                 text: option.modelData
-                font: wheel.currentIndex === option.index ? root.tokens.headlineSmall : root.tokens.titleMedium
-                color: !wheel.enabled ? root.tokens.disabledLabel : wheel.currentIndex === option.index
+                font: tumbler.currentIndex === option.index ? root.tokens.headlineSmall : root.tokens.titleMedium
+                color: !tumbler.enabled ? root.tokens.disabledLabel : tumbler.currentIndex === option.index
                     ? root.tokens.surfaceForeground : root.tokens.outline
                 horizontalAlignment: Text.AlignHCenter
                 verticalAlignment: Text.AlignVCenter
@@ -128,26 +130,46 @@ FocusScope {
     function endTap(): void {
         Qt.callLater(() => {
             tapPending = false
-            if (!wheel.moving) syncIndex()
+            if (!tumbler.moving) syncIndex()
         })
     }
     function stepSelection(delta: int, origin: int): void {
         if (!enabled || origin < 0 || origin >= values.length) return
         const next = origin + delta
-        requestIndex(wrap ? (next + values.length) % values.length : Math.max(0, Math.min(values.length - 1, next)))
+        requestIndex(wrap ? ((next % values.length) + values.length) % values.length
+            : Math.max(0, Math.min(values.length - 1, next)))
         syncIndex()
+    }
+    WheelHandler {
+        property real pendingSteps: 0
+        target: null
+        acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
+        enabled: root.enabled && !root.inputMode && root.ready && root.currentIndexValid
+        onActiveChanged: if (!active) pendingSteps = 0
+        onWheel: event => {
+            // 120 angle units are one mouse notch; high-resolution scrolling
+            // uses the native slot height and accumulates partial movement.
+            pendingSteps += event.pixelDelta.y !== 0
+                ? event.pixelDelta.y / (tumbler.height / tumbler.visibleItemCount)
+                : event.angleDelta.y / 120
+            const steps = Math.trunc(pendingSteps)
+            if (steps !== 0) {
+                pendingSteps -= steps
+                root.stepSelection(-steps, root.currentIndex)
+            }
+        }
     }
     Item {
         anchors.top: parent.top
         anchors.left: parent.left; anchors.right: parent.right
-        height: Math.max(0, (parent.height - wheel.height / wheel.visibleItemCount) / 2)
+        height: Math.max(0, (parent.height - tumbler.height / tumbler.visibleItemCount) / 2)
         z: 1
         visible: !root.inputMode
         TapHandler {
             gesturePolicy: TapHandler.DragThreshold
             onPressedChanged: if (pressed) root.beginTap(); else root.endTap()
             onTapped: {
-                wheel.forceActiveFocus(Qt.MouseFocusReason)
+                tumbler.forceActiveFocus(Qt.MouseFocusReason)
                 root.stepSelection(-1, root.tapStartIndex)
             }
         }
@@ -155,14 +177,14 @@ FocusScope {
     Item {
         anchors.bottom: parent.bottom
         anchors.left: parent.left; anchors.right: parent.right
-        height: Math.max(0, (parent.height - wheel.height / wheel.visibleItemCount) / 2)
+        height: Math.max(0, (parent.height - tumbler.height / tumbler.visibleItemCount) / 2)
         z: 1
         visible: !root.inputMode
         TapHandler {
             gesturePolicy: TapHandler.DragThreshold
             onPressedChanged: if (pressed) root.beginTap(); else root.endTap()
             onTapped: {
-                wheel.forceActiveFocus(Qt.MouseFocusReason)
+                tumbler.forceActiveFocus(Qt.MouseFocusReason)
                 root.stepSelection(1, root.tapStartIndex)
             }
         }

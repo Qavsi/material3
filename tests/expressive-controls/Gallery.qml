@@ -1,7 +1,6 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
-import QtQuick.Templates as T
 import Qt.labs.StyleKit as SK
 import Qavsi.Icons.Material
 import Qavsi.Material3.Style
@@ -17,6 +16,7 @@ SK.ApplicationWindow {
     property int hour: 9
     property int minute: 30
     property int scrollIndex: 1
+    property list<string> scrollValues: ["10", "20", "30", "40", "50"]
     readonly property Material3Style materialStyle: Material3Style {
         themeName: "Light"
         reducedMotion: true
@@ -99,7 +99,7 @@ SK.ApplicationWindow {
                 objectName: "scrollField"
                 Layout.alignment: Qt.AlignTop
                 label: qsTr("Select number")
-                values: ["10", "20", "30", "40", "50"]
+                values: root.scrollValues
                 currentIndex: root.scrollIndex
                 onIndexChangeRequested: index => root.scrollIndex = index
             }

@@ -7,6 +7,7 @@
 #include <QScreen>
 #include <QSignalSpy>
 #include <QTest>
+#include <QWheelEvent>
 
 class ExpressiveControlsCheck final : public QObject
 {
@@ -161,6 +162,107 @@ private slots:
         QCOMPARE(time->property("displayMode").toInt(), 1);
         time->setProperty("displayMode", 2);
         QCOMPARE(time->property("displayMode").toInt(), 2);
+    }
+    void scrollFieldInputFollowsModel()
+    {
+        QQmlApplicationEngine engine;
+        engine.addImportPath(QStringLiteral(QAVSI_EXPRESSIVE_IMPORT_PATH));
+        engine.load(QUrl::fromLocalFile(QStringLiteral(QAVSI_EXPRESSIVE_FIXTURE)));
+        auto *window = qobject_cast<QQuickWindow *>(engine.rootObjects().value(0));
+        QVERIFY(window);
+        QVERIFY(QTest::qWaitForWindowExposed(window));
+        auto *scroll = window->findChild<QQuickItem *>("scrollField");
+        QVERIFY(scroll);
+        scroll->setProperty("inputMode", true);
+        auto *editor = scroll->findChild<QQuickItem *>("material3.scrollField.input");
+        QVERIFY(editor);
+        QTRY_COMPARE(editor->property("text").toString(), QStringLiteral("20"));
+        window->setProperty("scrollValues", QStringList{"a", "b", "c"});
+        QTRY_COMPARE(scroll->property("currentIndex").toInt(), 1);
+        QTRY_COMPARE(scroll->property("currentText").toString(), QStringLiteral("b"));
+        QTRY_COMPARE(editor->property("text").toString(), QStringLiteral("b"));
+        QVERIFY(scroll->property("inputAcceptable").toBool());
+        // A model update that leaves the selected text unchanged does not
+        // discard an in-progress draft. A new authoritative selection does.
+        editor->setProperty("text", QStringLiteral("draft"));
+        window->setProperty("scrollValues", QStringList{"x", "b", "z"});
+        QCOMPARE(editor->property("text").toString(), QStringLiteral("draft"));
+        QVERIFY(!scroll->property("inputAcceptable").toBool());
+        window->setProperty("scrollIndex", 2);
+        QTRY_COMPARE(editor->property("text").toString(), QStringLiteral("z"));
+        QVERIFY(scroll->property("inputAcceptable").toBool());
+        window->setProperty("scrollValues", QStringList{});
+        QTRY_VERIFY(editor->property("text").toString().isEmpty());
+        QVERIFY(!scroll->property("inputAcceptable").toBool());
+    }
+    void scrollFieldWheelEvents()
+    {
+        QQmlApplicationEngine engine;
+        engine.addImportPath(QStringLiteral(QAVSI_EXPRESSIVE_IMPORT_PATH));
+        engine.load(QUrl::fromLocalFile(QStringLiteral(QAVSI_EXPRESSIVE_FIXTURE)));
+        auto *window = qobject_cast<QQuickWindow *>(engine.rootObjects().value(0));
+        QVERIFY(window);
+        QVERIFY(QTest::qWaitForWindowExposed(window));
+        auto *scroll = window->findChild<QQuickItem *>("scrollField");
+        QVERIFY(scroll);
+        QTRY_VERIFY(scroll->property("ready").toBool());
+        auto *tumbler = scroll->findChild<QQuickItem *>("material3.scrollField.tumbler");
+        QVERIFY(tumbler);
+        QTRY_COMPARE(tumbler->property("currentIndex").toInt(), 1);
+        QSignalSpy requests(scroll, SIGNAL(indexChangeRequested(int)));
+        QVERIFY(requests.isValid());
+        const auto sendWheel = [&](int angle, int pixels = 0) {
+            const QPointF pos = scroll->mapToScene(QPointF(scroll->width() / 2, scroll->height() / 2));
+            QWheelEvent event(pos, window->mapToGlobal(pos.toPoint()), QPoint(0, pixels), QPoint(0, angle),
+                              Qt::NoButton, Qt::NoModifier, Qt::NoScrollPhase, false);
+            QCoreApplication::sendEvent(window, &event);
+        };
+        sendWheel(-120);
+        QTRY_COMPARE(window->property("scrollIndex").toInt(), 2);
+        QTRY_COMPARE(tumbler->property("currentIndex").toInt(), 2);
+        QCOMPARE(requests.size(), 1);
+        sendWheel(240);
+        QTRY_COMPARE(window->property("scrollIndex").toInt(), 0);
+        QCOMPARE(requests.size(), 2);
+        sendWheel(120);
+        QTRY_COMPARE(window->property("scrollIndex").toInt(), 4);
+        QCOMPARE(requests.size(), 3);
+        scroll->setProperty("wrap", false);
+        QTRY_VERIFY(!tumbler->property("wrap").toBool());
+        sendWheel(-120);
+        QTest::qWait(150);
+        QCOMPARE(window->property("scrollIndex").toInt(), 4);
+        QCOMPARE(requests.size(), 3);
+        sendWheel(120);
+        QTRY_COMPARE(window->property("scrollIndex").toInt(), 3);
+        QCOMPARE(requests.size(), 4);
+        // High-resolution wheel and trackpad-style partial events accumulate
+        // into one selection rather than issuing two requests.
+        sendWheel(60);
+        QCOMPARE(requests.size(), 4);
+        sendWheel(60);
+        QTRY_COMPARE(window->property("scrollIndex").toInt(), 2);
+        QCOMPARE(requests.size(), 5);
+        sendWheel(0, -26);
+        QCOMPARE(requests.size(), 5);
+        sendWheel(0, -26);
+        QTRY_COMPARE(window->property("scrollIndex").toInt(), 3);
+        QCOMPARE(requests.size(), 6);
+        window->setProperty("scrollIndex", 0);
+        QTRY_COMPARE(tumbler->property("currentIndex").toInt(), 0);
+        sendWheel(120);
+        QTest::qWait(150);
+        QCOMPARE(window->property("scrollIndex").toInt(), 0);
+        QCOMPARE(requests.size(), 6);
+        scroll->setEnabled(false);
+        sendWheel(-120);
+        QTest::qWait(150);
+        QCOMPARE(requests.size(), 6);
+        scroll->setEnabled(true);
+        scroll->setProperty("inputMode", true);
+        sendWheel(-120);
+        QTest::qWait(150);
+        QCOMPARE(requests.size(), 6);
     }
 };
 QTEST_MAIN(ExpressiveControlsCheck)

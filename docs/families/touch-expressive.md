@@ -20,10 +20,13 @@ use the AndroidX [Button token family](https://android.googlesource.com/platform
 version 41.1.19 for height, icon, padding, label role, stroke and corner roles.
 
 Material3ScrollField uses the native Qt Quick Tumbler for finite/looping lists,
-arrow-key focus, taps and swipes. Supply `values`, `currentIndex`, `label`, and
+arrow-key focus, taps, swipes and vertical wheel selection. Supply `values`, `currentIndex`, `label`, and
 acknowledge `indexChangeRequested` in your own state. `inputMode` switches to a
 native text editor; exact listed values can be committed, while invalid text never
-changes the index. Its default viewport is 120px with 52px item slots, from
+changes the index. External selection changes, including replacement of the
+selected text in the values model, refresh the editor. Model changes that
+keep the selected text unchanged preserve an in-progress draft. Its default
+viewport is 120px with 52px item slots, from
 [ScrollFieldDefaults](https://github.com/androidx/androidx/blob/androidx-main/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/ScrollField.kt).
 The native Tumbler adapts the visual presentation without copying Android's
 custom motion implementation. The inline Material3TimePicker now accepts `Scroll`
