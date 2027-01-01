@@ -27,7 +27,7 @@ SK.ToolBar {
         : variant === Material3TopAppBar.LargeFlexible ? (supportingText.length > 0 ? 152 : 120) : 64
     readonly property bool compactTitle: !flexible || height < 88
     readonly property font expandedTitleFont: variant === Material3TopAppBar.LargeFlexible
-        ? Qt.font({ family: tokens.effectiveFontFamily, pixelSize: 36, weight: Font.Normal })
+        ? tokens.displaySmall
         : tokens.headlineMedium
     signal searchRequested()
 
