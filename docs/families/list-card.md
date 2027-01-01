@@ -25,7 +25,7 @@ Use immutable `cardFilled`, `cardElevated` or `cardOutlined` variations on
 `SK.Pane` for passive surfaces and `SK.Button` / `SK.ItemDelegate` for native
 interactive cards. Card radius is 12, minimum surface is 64 and padding is 16.
 Filled uses surfaceContainerHighest, elevated uses surfaceContainerLow and
-outlined uses surface plus the outline role. Native caller content, sizing,
+outlined uses surface and the decorative outlineVariant role. Its interactive focus boundary uses onSurface, with the existing keyboard focus ring; the disabled outline uses outline at 12% on the same surface. Native caller content, sizing,
 focus, actions and event handlers remain application-owned.
 
 ## Rendering and scope

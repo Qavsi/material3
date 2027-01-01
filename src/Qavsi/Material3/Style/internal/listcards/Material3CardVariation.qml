@@ -27,7 +27,7 @@ SK.StyleVariation {
             margins: 0
             gradient: null
             border.width: root.kind === "outlined" ? root.tokens.outlineWidth : 0
-            border.color: root.tokens.outline
+            border.color: root.tokens.outlineVariant
             data: root.parameters
             shadow {
                 visible: true
@@ -38,7 +38,8 @@ SK.StyleVariation {
         }
         disabled {
             text.color: root.tokens.disabledLabel
-            background.color: root.tokens.disabledContainer
+            background.color: root.kind === "outlined" ? root.tokens.surface : root.tokens.disabledContainer
+            background.border.color: Qt.alpha(root.tokens.outline, root.tokens.disabledContainerOpacity)
             background.shadow.visible: false
         }
     }
@@ -53,7 +54,7 @@ SK.StyleVariation {
             margins: 0
             gradient: null
             border.width: root.kind === "outlined" ? root.tokens.outlineWidth : 0
-            border.color: root.tokens.outline
+            border.color: root.tokens.outlineVariant
             data: root.parameters
             delegate: root.factory.background
             shadow {
@@ -65,17 +66,20 @@ SK.StyleVariation {
         }
         disabled {
             text.color: root.tokens.disabledLabel
-            background.color: root.tokens.disabledContainer
+            background.color: root.kind === "outlined" ? root.tokens.surface : root.tokens.disabledContainer
+            background.border.color: Qt.alpha(root.tokens.outline, root.tokens.disabledContainerOpacity)
             background.shadow.visible: false
         }
         hovered.background.color: root.container
         focused.background.color: root.container
+        focused.background.border.color: root.kind === "outlined" ? root.tokens.surfaceForeground : root.tokens.outlineVariant
         pressed { background.color: root.container; background.radius: root.tokens.listCardCardRadius }
         checked {
             background.color: root.container
             background.radius: root.tokens.listCardCardRadius
             hovered.background.color: root.container
             focused.background.color: root.container
+            focused.background.border.color: root.kind === "outlined" ? root.tokens.surfaceForeground : root.tokens.outlineVariant
             pressed { background.color: root.container; background.radius: root.tokens.listCardCardRadius }
         }
     }
@@ -90,7 +94,7 @@ SK.StyleVariation {
             margins: 0
             gradient: null
             border.width: root.kind === "outlined" ? root.tokens.outlineWidth : 0
-            border.color: root.tokens.outline
+            border.color: root.tokens.outlineVariant
             data: root.parameters
             delegate: root.factory.background
             shadow {
@@ -102,17 +106,20 @@ SK.StyleVariation {
         }
         disabled {
             text.color: root.tokens.disabledLabel
-            background.color: root.tokens.disabledContainer
+            background.color: root.kind === "outlined" ? root.tokens.surface : root.tokens.disabledContainer
+            background.border.color: Qt.alpha(root.tokens.outline, root.tokens.disabledContainerOpacity)
             background.shadow.visible: false
         }
         hovered.background.color: root.container
         focused.background.color: root.container
+        focused.background.border.color: root.kind === "outlined" ? root.tokens.surfaceForeground : root.tokens.outlineVariant
         pressed { background.color: root.container; background.radius: root.tokens.listCardCardRadius }
         checked {
             background.color: root.container
             background.radius: root.tokens.listCardCardRadius
             hovered.background.color: root.container
             focused.background.color: root.container
+            focused.background.border.color: root.kind === "outlined" ? root.tokens.surfaceForeground : root.tokens.outlineVariant
             pressed { background.color: root.container; background.radius: root.tokens.listCardCardRadius }
         }
     }

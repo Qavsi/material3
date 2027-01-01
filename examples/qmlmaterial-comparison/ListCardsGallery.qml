@@ -80,11 +80,13 @@ Column {
             SK.StyleVariation.variations: ["cardElevated"]
         }
         SK.Pane {
+            objectName: "comparison.card.outlined"
             width: parent.width
             SK.StyleVariation.variations: ["cardOutlined"]
             contentItem: Text { text: qsTr("Outlined card"); font: root.tokens.bodyLarge; color: root.tokens.surfaceForeground }
         }
         SK.Button {
+            objectName: "comparison.card.outlinedInteractive"
             width: parent.width
             text: qsTr("Disabled card")
             enabled: false

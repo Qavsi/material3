@@ -678,6 +678,26 @@ void checkListCards(QQuickWindow &window)
                && cardImage.pixelColor(cardImage.width() / 2, cardImage.height() - 4)
                    == tokens->property("surfaceContainerLow").value<QColor>(),
            "interactive elevated Card paints its Theme surface instead of the normal button fill");
+    auto *outlined = control(window, "comparison.card.outlined");
+    auto *outlinedButton = control(window, "comparison.card.outlinedInteractive");
+    if (outlined && outlinedButton && tokens) {
+        const auto topStroke = [&](QQuickItem *item) {
+            reveal(item);
+            const auto grab = item->grabToImage();
+            if (!grab || !QTest::qWaitFor([&] { return !grab->image().isNull(); }))
+                return QColor{};
+            const auto image = grab->image();
+            return image.pixelColor(image.width()/2, 0);
+        };
+        const QColor disabledStroke = topStroke(outlinedButton);
+        outlinedButton->setEnabled(true);
+        const auto outlineVariant = tokens->property("outlineVariant").value<QColor>();
+        expect(topStroke(outlined) == outlineVariant && topStroke(outlinedButton) == outlineVariant,
+               "outlined passive and interactive Cards use the Theme's decorative outlineVariant");
+        expect(disabledStroke.isValid() && disabledStroke != outlineVariant,
+               "disabled outlined Card keeps a distinct reduced-emphasis border");
+        outlinedButton->setEnabled(false);
+    }
     row->setProperty("checked", originalChecked);
     QTest::mouseMove(&window, QPoint(0, 0));
 }

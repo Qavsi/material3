@@ -4,6 +4,7 @@
 
 - Complete the 15 baseline typography roles and fixed/dim color roles.
 - Style native separators and add an opt-in square docked toolbar variant.
+- Match outlined Card border roles in idle, focused and disabled states.
 - Preserve fractional Slider and RangeSlider value labels in the control locale.
 
 - Leave no rows behind when a ComboBox is destroyed. They waited for `deleteLater`, and
