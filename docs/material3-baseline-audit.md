@@ -2,7 +2,7 @@
 
 ## Scope
 
-The official [components index](https://m3.material.io/components) distinguishes baseline designs from the newer Expressive designs. This kit's public `Qt.labs.StyleKit` controls remain the input, focus, Action and accessibility owners. QML variations adapt appearance. Qt logical pixels are used for dimensions. The existing 40px minimum and QCM compact XS–XL recipes are desktop adaptations, not a claim of 48dp touch-target compliance; the 48dp touch requirement is separate from visual size.
+The official [components index](https://m3.material.io/components) distinguishes baseline designs from the newer Expressive designs. This kit's public `Qt.labs.StyleKit` controls remain the input, focus, Action and accessibility owners. QML variations adapt appearance. Qt logical pixels are used for dimensions. The existing 40px minimum and QCM compact XS–XL recipes remain the defaults. The opt-in Material3Theme.touchDensity raises the native target size for supported compact controls to 48px without enlarging the visible 40px button plate.
 
 ### Native baseline corrections
 
@@ -48,12 +48,12 @@ This audit starts from public `ffebb542ad47fc4a793746d8b38e907f9393fb9d`. Names 
 
 | Official component area | Existing native kit / baseline coverage | Limits |
 | --- | --- | --- |
-| Buttons, icon buttons, FAB, extended FAB, segmented buttons | Native StyleKit Button variations, ButtonGroup, explicit content helper, busy-button feedback | QCM desktop measurements retained; Google's 48dp touch area needs a separate touch policy. Expressive groups, split buttons and FAB menu exist as adaptations, not exact Android motion equivalents. |
+| Buttons, icon buttons, FAB, extended FAB, segmented buttons | Native StyleKit Button variations, ButtonGroup, explicit content helper, busy-button feedback | QCM desktop measurements retained; Enable Material3Theme.touchDensity for 48px implicit hit targets on supported compact controls; default desktop geometry stays unchanged. Explicit app sizes can override implicit targets. Expressive groups, split buttons and FAB menu exist as adaptations, not exact Android motion equivalents. |
 | Checkboxes, radio buttons, switches | Native controls with selection, keyboard/disabled behavior and visual feedback | Full cross-device accessibility audit remains separate. |
 | Chips, badges | Assist/filter/input/suggestion and native Label-based badge recipes | The newer Expressive split/connected/slot treatment is not fully equivalent across platforms. |
 | Sliders, progress indicators | Native Slider/RangeSlider, progress/busy visual factories, fractional label correction | No universal product-specific value/units formatter; wavy progress/morphing loading are adapted. |
 | Cards, lists, dividers | Filled/elevated/outlined card variants, list delegates, native semantic separators | Native views own list models, interaction and virtualization. Expressive segmented lists may require new recipes. |
-| Menus and inputs | Native Menu/MenuItem, ComboBox, text fields and text area, keyboard focus | Native selection/input preserved; full Expressive menu gaps and text-field visual-state variants are not blanket claims. |
+| Menus and inputs | Native Menu/MenuItem, ComboBox, text fields and text area, keyboard focus | Native selection/input preserved; opt-in Expressive filled/connected text field variants are available; full Expressive menu and text-field visual-state parity is not claimed. |
 | Navigation, tabs, toolbar, search | Responsive rail/drawer and destination recipe, tab variants, floating/pill/docked toolbar, native Material3TopAppBar (small/medium/large flexible/search), Material3SearchView (docked/full-window results). |  Full native adaptive pane behavior depends on the consuming app. |
 | Feedback | Modal Dialog, tooltip, Snackbar | Full-screen Android navigation and platform gestures are not a desktop requirement. |
 | Date/time and carousel | Single date and date-range picker/dialog, time picker and dialog, native carousel adapters |  Platform-specific gestures/scroll physics and all picker layouts are not identical to Android. |
