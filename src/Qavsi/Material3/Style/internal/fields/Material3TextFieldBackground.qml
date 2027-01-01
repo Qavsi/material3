@@ -123,8 +123,11 @@ Item {
         color: root.delegateStyle.color
         topLeftRadius: root.delegateStyle.topLeftRadius
         topRightRadius: root.delegateStyle.topRightRadius
-        bottomLeftRadius: 0
-        bottomRightRadius: 0
+        bottomLeftRadius: root.parameters.expressive ? root.delegateStyle.bottomLeftRadius : 0
+        bottomRightRadius: root.parameters.expressive ? root.delegateStyle.bottomRightRadius : 0
+        border.width: root.parameters.expressive && (root.control.activeFocus || root.invalid)
+            ? root.tokens.textFieldFocusedOutlineWidth : 0
+        border.color: root.invalid ? root.tokens.error : root.tokens.primary
     }
     Material3FieldOutline {
         id: outline
@@ -142,7 +145,7 @@ Item {
         height: root.delegateStyle.border.width
         y: root.height - height
         color: root.strokeColor
-        visible: root.filled
+        visible: root.filled && !root.parameters.expressive
     }
     Text {
         id: caption

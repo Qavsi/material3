@@ -244,6 +244,7 @@ SK.Style {
             data: SmallButtonParameters {
                 tokens: root.tokens
                 reduceMotion: root.effectiveReducedMotion
+                paintHeight: tokens.touchDensity ? tokens.smallHeight : 0
             }
             delegate: root.buttonDelegate.background
             shadow.delegate: root.buttonDelegate.shadow
@@ -438,8 +439,8 @@ SK.Style {
         }
         // Native Switch derives its natural width from the hidden background.
         background {
-            width: root.tokens.switchTrackWidth
-            height: root.tokens.switchTrackHeight
+            width: Math.max(root.tokens.switchTrackWidth, root.tokens.touchDensity ? root.tokens.minimumTargetSize : 0)
+            height: Math.max(root.tokens.switchTrackHeight, root.tokens.touchDensity ? root.tokens.minimumTargetSize : 0)
             visible: false
             margins: 0
             shadow.visible: false

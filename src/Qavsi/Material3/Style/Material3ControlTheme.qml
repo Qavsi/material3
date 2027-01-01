@@ -76,7 +76,7 @@ SK.Theme {
         }
         background {
             width: Recipe.minimumWidth
-            height: root.tokens.smallHeight
+            height: Math.max(root.tokens.smallHeight, root.tokens.minimumTargetSize)
             radius: root.tokens.smallRadius
             margins: 0
             border.width: 0

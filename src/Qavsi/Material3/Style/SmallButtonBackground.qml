@@ -66,7 +66,8 @@ Rectangle {
     topRightRadius: Math.max(0, Math.min(paintedCorners.y, Math.min(width, height) / 2))
     bottomLeftRadius: Math.max(0, Math.min(paintedCorners.z, Math.min(width, height) / 2))
     bottomRightRadius: Math.max(0, Math.min(paintedCorners.w, Math.min(width, height) / 2))
-    border.width: delegateStyle.border.width
+    border.width: delegateStyle.border.width > 0 && (parameters?.outlineWidth ?? 0) > 0
+        ? parameters.outlineWidth : delegateStyle.border.width
     border.color: delegateStyle.border.color
     opacity: delegateStyle.opacity
     visible: delegateStyle.visible && parameters !== null

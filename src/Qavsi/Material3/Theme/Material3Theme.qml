@@ -199,7 +199,9 @@ QtObject {
     readonly property real scrollBarTrackOpacity: 0.12
     readonly property int scrollBarFadeDuration: 250
     readonly property int scrollBarRetentionDuration: 2450
-    readonly property real minimumTargetSize: 40
+    // Desktop remains compact; touch mode opts in to the 48dp minimum.
+    property bool touchDensity: false
+    readonly property real minimumTargetSize: touchDensity ? 48 : 40
     readonly property real iconButtonInset: spacingUnit
     readonly property real iconButtonPadding: spacingSmall
     readonly property real buttonExtraSmallPadding: 16
@@ -350,8 +352,10 @@ QtObject {
     readonly property real checkBoxHorizontalPadding: spacingSmall
     readonly property real checkBoxVerticalPadding: 15
     readonly property real checkBoxSpacing: spacingSmall
-    readonly property real checkBoxMinimumWidth: checkBoxIndicatorSize + 2 * checkBoxHorizontalPadding + checkBoxSpacing
-    readonly property real checkBoxMinimumHeight: checkBoxIndicatorSize + 2 * checkBoxVerticalPadding
+    readonly property real checkBoxMinimumWidth: Math.max(touchDensity ? minimumTargetSize : 0,
+        checkBoxIndicatorSize + 2 * checkBoxHorizontalPadding + checkBoxSpacing)
+    readonly property real checkBoxMinimumHeight: Math.max(touchDensity ? minimumTargetSize : 0,
+        checkBoxIndicatorSize + 2 * checkBoxVerticalPadding)
     readonly property color checkBoxOutline: surfaceVariantForeground
     readonly property color checkBoxActiveOutline: surfaceForeground
     readonly property color checkBoxSelectedIndicator: primary
@@ -371,8 +375,10 @@ QtObject {
     readonly property real radioHorizontalPadding: spacingSmall
     readonly property real radioVerticalPadding: 14
     readonly property real radioSpacing: spacingSmall
-    readonly property real radioMinimumWidth: radioIndicatorDiameter + 2 * radioHorizontalPadding + radioSpacing
-    readonly property real radioMinimumHeight: radioIndicatorDiameter + 2 * radioVerticalPadding
+    readonly property real radioMinimumWidth: Math.max(touchDensity ? minimumTargetSize : 0,
+        radioIndicatorDiameter + 2 * radioHorizontalPadding + radioSpacing)
+    readonly property real radioMinimumHeight: Math.max(touchDensity ? minimumTargetSize : 0,
+        radioIndicatorDiameter + 2 * radioVerticalPadding)
     readonly property int radioSelectionDuration: 150
     readonly property int radioSelectionEasing: Easing.Linear
     readonly property real radioFocusIndicatorWidth: RadioRecipe.focusWidth

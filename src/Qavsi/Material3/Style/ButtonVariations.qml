@@ -10,6 +10,15 @@ QtObject {
     id: root
     required property Material3Style sourceStyle
     required property Material3Theme tokens
+    // M3 Expressive Button tokens v41.1.19; keep existing desktop recipes unchanged.
+    component ExpressiveSize: ButtonSizeVariation {
+        required property real squareRadius
+        property bool squareShape: false
+        cornerRadius: squareShape ? squareRadius : paintHeight / 2
+        useLabelFont: true
+        control.checked.background.radius: squareShape ? paintHeight / 2 : squareRadius
+        control.checked.pressed.background.radius: pressedRadius
+    }
     default property list<QtObject> registrations: [
         SK.StyleVariation { name: "standardButtonGroup"; toolBar.spacing: root.tokens.spacingSmall },
         // Floats over the content, so it needs a tone of its own and a shadow.
@@ -74,6 +83,16 @@ QtObject {
         ButtonSizeVariation { name: "buttonLarge"; sourceStyle: root.sourceStyle; tokens: root.tokens; paintHeight: ButtonRecipe.largeHeight; minimumIconSize: ButtonRecipe.largeIconSize; pressedRadius: tokens.radiusLarge; horizontalPadding: tokens.buttonLargePadding; contentSpacing: tokens.buttonLargeSpacing },
         ButtonSizeVariation { name: "buttonExtraLarge"; sourceStyle: root.sourceStyle; tokens: root.tokens; paintHeight: ButtonRecipe.extraLargeHeight; minimumIconSize: ButtonRecipe.extraLargeIconSize; pressedRadius: tokens.radiusLarge; horizontalPadding: tokens.buttonExtraLargePadding; contentSpacing: tokens.buttonExtraLargeSpacing },
         ButtonSizeVariation { name: "buttonSmallRectangular"; sourceStyle: root.sourceStyle; tokens: root.tokens; paintHeight: ButtonRecipe.smallHeight; minimumIconSize: ButtonRecipe.smallIconSize; pressedRadius: tokens.radiusSmall; cornerRadius: tokens.radiusMedium; horizontalPadding: tokens.buttonSmallPadding },
+        ExpressiveSize { name: "buttonExpressiveExtraSmall"; sourceStyle: root.sourceStyle; tokens: root.tokens; paintHeight: 32; minimumIconSize: 20; horizontalPadding: 12; contentSpacing: 4; squareRadius: tokens.radiusMedium; pressedRadius: tokens.radiusSmall; labelFont: tokens.labelLarge; outlineWidth: 1 },
+        ExpressiveSize { name: "buttonExpressiveExtraSmallSquare"; sourceStyle: root.sourceStyle; tokens: root.tokens; paintHeight: 32; minimumIconSize: 20; horizontalPadding: 12; contentSpacing: 4; squareRadius: tokens.radiusMedium; pressedRadius: tokens.radiusSmall; labelFont: tokens.labelLarge; outlineWidth: 1; squareShape: true },
+        ExpressiveSize { name: "buttonExpressiveSmall"; sourceStyle: root.sourceStyle; tokens: root.tokens; paintHeight: 40; minimumIconSize: 20; horizontalPadding: 16; contentSpacing: 8; squareRadius: tokens.radiusMedium; pressedRadius: tokens.radiusSmall; labelFont: tokens.labelLarge; outlineWidth: 1 },
+        ExpressiveSize { name: "buttonExpressiveSmallSquare"; sourceStyle: root.sourceStyle; tokens: root.tokens; paintHeight: 40; minimumIconSize: 20; horizontalPadding: 16; contentSpacing: 8; squareRadius: tokens.radiusMedium; pressedRadius: tokens.radiusSmall; labelFont: tokens.labelLarge; outlineWidth: 1; squareShape: true },
+        ExpressiveSize { name: "buttonExpressiveMedium"; sourceStyle: root.sourceStyle; tokens: root.tokens; paintHeight: 56; minimumIconSize: 24; horizontalPadding: 24; contentSpacing: 8; squareRadius: tokens.radiusLarge; pressedRadius: tokens.radiusMedium; labelFont: tokens.titleMedium; outlineWidth: 1 },
+        ExpressiveSize { name: "buttonExpressiveMediumSquare"; sourceStyle: root.sourceStyle; tokens: root.tokens; paintHeight: 56; minimumIconSize: 24; horizontalPadding: 24; contentSpacing: 8; squareRadius: tokens.radiusLarge; pressedRadius: tokens.radiusMedium; labelFont: tokens.titleMedium; outlineWidth: 1; squareShape: true },
+        ExpressiveSize { name: "buttonExpressiveLarge"; sourceStyle: root.sourceStyle; tokens: root.tokens; paintHeight: 96; minimumIconSize: 32; horizontalPadding: 48; contentSpacing: 12; squareRadius: tokens.radiusExtraLarge; pressedRadius: tokens.radiusLarge; labelFont: tokens.headlineSmall; outlineWidth: 2 },
+        ExpressiveSize { name: "buttonExpressiveLargeSquare"; sourceStyle: root.sourceStyle; tokens: root.tokens; paintHeight: 96; minimumIconSize: 32; horizontalPadding: 48; contentSpacing: 12; squareRadius: tokens.radiusExtraLarge; pressedRadius: tokens.radiusLarge; labelFont: tokens.headlineSmall; outlineWidth: 2; squareShape: true },
+        ExpressiveSize { name: "buttonExpressiveExtraLarge"; sourceStyle: root.sourceStyle; tokens: root.tokens; paintHeight: 136; minimumIconSize: 40; horizontalPadding: 64; contentSpacing: 16; squareRadius: tokens.radiusExtraLarge; pressedRadius: tokens.radiusLarge; labelFont: Qt.font({family: tokens.effectiveFontFamily, pixelSize: 32, weight: Font.Normal}); outlineWidth: 3 },
+        ExpressiveSize { name: "buttonExpressiveExtraLargeSquare"; sourceStyle: root.sourceStyle; tokens: root.tokens; paintHeight: 136; minimumIconSize: 40; horizontalPadding: 64; contentSpacing: 16; squareRadius: tokens.radiusExtraLarge; pressedRadius: tokens.radiusLarge; labelFont: Qt.font({family: tokens.effectiveFontFamily, pixelSize: 32, weight: Font.Normal}); outlineWidth: 3; squareShape: true },
         ButtonSizeVariation { name: "small"; sourceStyle: root.sourceStyle; tokens: root.tokens; paintHeight: ButtonRecipe.smallHeight; minimumIconSize: ButtonRecipe.smallIconSize; pressedRadius: tokens.radiusSmall; horizontalPadding: tokens.buttonSmallPadding },
         ButtonSizeVariation { name: "large"; sourceStyle: root.sourceStyle; tokens: root.tokens; paintHeight: ButtonRecipe.largeHeight; minimumIconSize: ButtonRecipe.largeIconSize; pressedRadius: tokens.radiusLarge; horizontalPadding: tokens.buttonLargePadding; contentSpacing: tokens.buttonLargeSpacing },
         IconButtonVariation { name: "iconStandard"; sourceStyle: root.sourceStyle; tokens: root.tokens; containerColor: tokens.transparent; contentColor: tokens.surfaceVariantForeground; checkedContainerColor: tokens.transparent; checkedContentColor: tokens.primary },

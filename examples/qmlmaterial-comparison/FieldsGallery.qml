@@ -16,6 +16,12 @@ Column {
         Column {
             width: parent.width
             spacing: root.tokens.inputGallerySpacing
+            Column {
+                width: parent.width
+                spacing: 4
+                SK.TextField { width: parent.width; placeholderText: qsTr("First name"); SK.StyleVariation.variations: ["textFieldConnectedFirst"] }
+                SK.TextField { width: parent.width; placeholderText: qsTr("Last name"); SK.StyleVariation.variations: ["textFieldConnectedLast"] }
+            }
             SK.TextField {
                 width: parent.width
                 placeholderText: qsTr("Filled")

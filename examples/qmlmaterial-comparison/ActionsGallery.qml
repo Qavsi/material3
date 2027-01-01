@@ -79,6 +79,20 @@ Column {
             SK.Button { contentItem: Material3ButtonContent { control: parent as T.Button } objectName: "comparison.button.size.M"; text: qsTr("M"); SK.StyleVariation.variations: ["buttonMedium"] }
         }
     }
+    DemoCard {
+        width: parent.width
+        tokens: root.tokens
+        title: qsTr("Material 3 Expressive")
+        gapNote: qsTr("Opt-in 56, 96 and 136px paint sizes; the desktop recipes remain unchanged.")
+        SK.CheckBox { text: qsTr("48px touch targets"); checked: root.tokens.touchDensity; onToggled: root.tokens.touchDensity = checked }
+        Column {
+            anchors.horizontalCenter: parent.horizontalCenter
+            spacing: root.tokens.spacingSmall
+            SK.Button { id: expressiveM; text: qsTr("Medium"); icon.name: "material:add"; SK.StyleVariation.variations: ["buttonExpressiveMedium"]; contentItem: Material3ButtonContent { control: expressiveM } }
+            SK.Button { id: expressiveL; text: qsTr("Large"); icon.name: "material:add"; SK.StyleVariation.variations: ["buttonExpressiveLargeSquare", "outline"]; contentItem: Material3ButtonContent { control: expressiveL } }
+            SK.Button { id: expressiveXL; text: qsTr("XL"); icon.name: "material:add"; SK.StyleVariation.variations: ["buttonExpressiveExtraLarge", "filledTonal"]; contentItem: Material3ButtonContent { control: expressiveXL } }
+        }
+    }
     ButtonGroupsGallery {
         width: parent.width
         tokens: root.tokens

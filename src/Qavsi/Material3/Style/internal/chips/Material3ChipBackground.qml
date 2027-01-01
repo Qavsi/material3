@@ -42,7 +42,9 @@ Item {
 
     objectName: "material3.chip.background"
     width: parent.width
-    height: parent.height
+    height: tokens.touchDensity ? Math.min(parent.height,
+        parameters.kind === "dismiss" ? tokens.chipTrailingTarget : tokens.chipHeight) : parent.height
+    y: (parent.height - height) / 2
     implicitWidth: delegateStyle.width
     implicitHeight: delegateStyle.height
     visible: delegateStyle.visible
