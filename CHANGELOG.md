@@ -3,6 +3,7 @@
 ## Unreleased
 
 - Complete the 15 baseline typography roles and fixed/dim color roles.
+- Add native focused search, flexible top app bars, range-date selection, opt-in touch density and expressive button/connected input recipes, plus ScrollField and Scroll time mode.
 - Style native separators and add an opt-in square docked toolbar variant.
 - Match outlined Card border roles in idle, focused and disabled states.
 - Preserve fractional Slider and RangeSlider value labels in the control locale.

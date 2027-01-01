@@ -34,7 +34,7 @@ ctest --test-dir <build> -L theme --output-on-failure
 ```
 
 Both labels run offscreen/software, including a real rendered-output smoke.
-Use the relevant label after a control or Theme change. Run all four CTest
+Use the relevant label after a control or Theme change. Run all six CTest
 entries when both boundaries change. No unconditional Metal/pixel matrix is
 part of the default gate.
 
@@ -227,3 +227,17 @@ TextArea editing/readOnly/caller text and Theme selection colors; native modal
 bottom-sheet host bounds/full-window scrim, Theme/Label ink, Escape/outside
 dismissal, then modeless editing beside
 an open sheet. This uses the same source/installed seam and no new test target.
+
+## Baseline and Expressive public contract checks
+
+The combined gate now contains six CTest entries. In addition to the existing
+small-button, comparison, color and ComboBox teardown checks, `navigation-range`
+exercises native search editor/result focus, pointer and keyboard activation,
+disabled rows, responsive app-bar height, date-range draft/accept/cancel and
+text validation. `material-expressive-controls` verifies the opt-in 48px native
+target with a 40px rendered plate, touch-edge and keyboard activation, expressive
+height/type recipes, connected native text input, ScrollField tap (exactly one
+selection), touch swipe, keyboard and invalid input, and Scroll time 12/24-hour
+conversion. These tests use Qt Quick offscreen/software without an active app
+window; optional screenshot environments are `QAVSI_NAV_RANGE_CAPTURE` and
+`QAVSI_EXPRESSIVE_SCREENSHOT_DIR` (existing directories).

@@ -1,6 +1,8 @@
 #include <QGuiApplication>
 #include <QQmlApplicationEngine>
+#include <QImage>
 #include <QQuickItem>
+#include <QQuickItemGrabResult>
 #include <QQuickWindow>
 #include <QScreen>
 #include <QSignalSpy>
@@ -22,7 +24,7 @@ private slots:
         auto *button = window->findChild<QQuickItem *>("compactButton");
         QVERIFY(button);
         QTRY_COMPARE(button->height(), 40.0);
-        auto *background = button->findChild<QQuickItem *>("material3.small.background");
+        auto *background = button->property("background").value<QQuickItem *>();
         QVERIFY(background);
         auto *initialScroll = window->findChild<QQuickItem *>("scrollField");
         QVERIFY(initialScroll);
@@ -33,7 +35,20 @@ private slots:
         QTest::qWait(300);
         QCOMPARE(window->property("hour").toInt(), 9);
         QCOMPARE(window->property("minute").toInt(), 30);
-        QCOMPARE(background->height(), 40.0);
+        auto *style = window->property("materialStyle").value<QObject *>();
+        QVERIFY(style);
+        auto *tokens = style->property("tokens").value<QObject *>();
+        QVERIFY(tokens);
+        const auto ink = tokens->property("primary").value<QColor>();
+        const auto paint = [&] {
+            auto capture = background->grabToImage();
+            if (capture && QTest::qWaitFor([&] { return !capture->image().isNull(); }))
+                return capture->image();
+            return QImage{};
+        };
+        const auto desktopPaint = paint();
+        QVERIFY(!desktopPaint.isNull());
+        QCOMPARE(desktopPaint.pixelColor(desktopPaint.width() / 2, 1), ink);
         const auto screenshots = qEnvironmentVariable("QAVSI_EXPRESSIVE_SCREENSHOT_DIR");
         if (!screenshots.isEmpty())
             QVERIFY(window->grabWindow().save(screenshots + "/expressive-desktop.png"));
@@ -44,7 +59,12 @@ private slots:
             QVERIFY2(item, qPrintable(name));
             QTRY_VERIFY2(item->height() >= 48 && item->width() >= 48, qPrintable(name));
         }
-        QTRY_COMPARE(background->height(), 40.0);
+        const auto touchPaint = paint();
+        QVERIFY(!touchPaint.isNull());
+        const int paintInset = qRound(4 * touchPaint.devicePixelRatio());
+        QVERIFY(touchPaint.pixelColor(touchPaint.width() / 2, 1) != ink);
+        QCOMPARE(touchPaint.pixelColor(touchPaint.width() / 2, paintInset + 2), ink);
+        QVERIFY(touchPaint.pixelColor(touchPaint.width() / 2, touchPaint.height() - 2) != ink);
         if (!screenshots.isEmpty())
             QVERIFY(window->grabWindow().save(screenshots + "/expressive-touch.png"));
         auto *device = QTest::createTouchDevice();
