@@ -6,7 +6,7 @@ import Qavsi.Material3.Theme
 
 SK.Pane {
     id: root
-    enum DisplayMode { Clock, Input }
+    enum DisplayMode { Clock, Input, Scroll }
     enum Selection { Hours, Minutes }
     property int selectedHour: 0
     property int selectedMinute: 0
@@ -14,6 +14,7 @@ SK.Pane {
     property alias displayMode: timeState.displayMode
     property alias selection: timeState.selection
     property bool showModeToggle: true
+    property int lastSelectionMode: Material3TimePicker.Clock
     property string supportingText: qsTr("Select time")
     readonly property bool selectedTimeValid: selectedHour >= 0 && selectedHour < 24 && selectedMinute >= 0 && selectedMinute < 60
     readonly property bool selectionValid: selectedTimeValid && timeState.acceptableInput
@@ -37,12 +38,18 @@ SK.Pane {
     function discardInput(): void { timeState.discardInput() }
     function focusSelection(): void {
         if (displayMode === Material3TimePicker.Input) input.focusSelection()
-        else dial.forceActiveFocus(Qt.TabFocusReason)
+        else if (displayMode === Material3TimePicker.Scroll) {
+            if (selection === Material3TimePicker.Hours) scrollHours.focusInput()
+            else scrollMinutes.focusInput()
+        } else dial.forceActiveFocus(Qt.TabFocusReason)
     }
     readonly property int effectiveDisplayMode: displayMode
-    onEffectiveDisplayModeChanged: Qt.callLater(() => {
-        if (root.visible && root.enabled && root.Window.window?.visible) root.focusSelection()
-    })
+    onEffectiveDisplayModeChanged: {
+        if (displayMode !== Material3TimePicker.Input) lastSelectionMode = displayMode
+        Qt.callLater(() => {
+            if (root.visible && root.enabled && root.Window.window?.visible) root.focusSelection()
+        })
+    }
     onCanAnimateChanged: if (!canAnimate) handMotion.complete()
     MaterialTimeState {
         id: timeState
@@ -71,7 +78,49 @@ SK.Pane {
             id: input
             y: heading.height + root.tokens.timeHeadingGap
             width: parent.width; height: implicitHeight
+            visible: root.displayMode !== Material3TimePicker.Scroll
             time: timeState; tokens: root.tokens; mirrored: root.mirrored
+        }
+        Row {
+            id: scrollRow
+            visible: root.displayMode === Material3TimePicker.Scroll
+            y: heading.height + root.tokens.timeHeadingGap
+            width: parent.width
+            spacing: root.tokens.spacingUnit
+            LayoutMirroring.enabled: root.mirrored
+            LayoutMirroring.childrenInherit: true
+            readonly property real fieldWidth: Math.max(0, (width - (root.use24Hour ? 1 : 2) * spacing) / (root.use24Hour ? 2 : 3))
+            Material3ScrollField {
+                id: scrollHours
+                objectName: "material3.time.scrollHours"
+                width: scrollRow.fieldWidth
+                values: Array.from({length: root.use24Hour ? 24 : 12}, (_, index) => timeState.number(root.use24Hour ? index : index + 1, root.use24Hour))
+                currentIndex: root.use24Hour ? root.selectedHour : (root.selectedHour % 12 + 11) % 12
+                label: qsTr("Hour")
+                onIndexChangeRequested: index => root.selectTime(root.use24Hour ? index : (index + 1) % 12 + 12 * timeState.period, root.selectedMinute)
+                onActiveFocusChanged: if (activeFocus) root.selection = Material3TimePicker.Hours
+            }
+            Material3ScrollField {
+                id: scrollMinutes
+                objectName: "material3.time.scrollMinutes"
+                width: scrollRow.fieldWidth
+                values: Array.from({length: 60}, (_, index) => timeState.number(index, true))
+                currentIndex: root.selectedMinute
+                label: qsTr("Minute")
+                onIndexChangeRequested: index => root.selectTime(root.selectedHour, index)
+                onActiveFocusChanged: if (activeFocus) root.selection = Material3TimePicker.Minutes
+            }
+            Material3ScrollField {
+                id: scrollPeriod
+                objectName: "material3.time.scrollPeriod"
+                width: scrollRow.fieldWidth
+                visible: !root.use24Hour
+                values: [timeState.amText, timeState.pmText]
+                currentIndex: timeState.period
+                wrap: false
+                label: qsTr("AM or PM")
+                onIndexChangeRequested: index => root.selectTime(root.selectedHour % 12 + 12 * index, root.selectedMinute)
+            }
         }
         MaterialTimeDial {
             id: dial
@@ -153,14 +202,14 @@ SK.Pane {
         SK.Button {
             id: toggle
             objectName: "material3.time.modeToggle"
-            y: dial.visible ? dial.y + dial.height + root.tokens.timePeriodGap
-                : input.y + input.height + root.tokens.timePeriodGap
+            y: (scrollRow.visible ? scrollRow.y + scrollRow.height : dial.visible ? dial.y + dial.height
+                : input.y + input.height) + root.tokens.timePeriodGap
             visible: root.showModeToggle; enabled: root.selectionValid
             SK.StyleVariation.variations: ["iconStandard"]
             contentItem: Material3ButtonContent { control: toggle }
-            icon.name: root.displayMode === Material3TimePicker.Clock ? "material:keyboard" : "material:schedule"
-            Accessible.name: root.displayMode === Material3TimePicker.Clock ? qsTr("Enter time") : qsTr("Select time")
-            onClicked: root.displayMode = root.displayMode === Material3TimePicker.Clock ? Material3TimePicker.Input : Material3TimePicker.Clock
+            icon.name: root.displayMode !== Material3TimePicker.Input ? "material:keyboard" : "material:schedule"
+            Accessible.name: root.displayMode !== Material3TimePicker.Input ? qsTr("Enter time") : qsTr("Select time")
+            onClicked: root.displayMode = root.displayMode === Material3TimePicker.Input ? root.lastSelectionMode : Material3TimePicker.Input
             SK.ToolTip.text: Accessible.name
             SK.ToolTip.visible: hovered
         }

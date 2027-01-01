@@ -53,6 +53,7 @@ public:
     {
         Clock,
         Input,
+        Scroll,
     };
     Q_ENUM(DisplayMode)
     explicit MaterialTimeState(QObject* parent = nullptr);

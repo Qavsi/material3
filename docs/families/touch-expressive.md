@@ -19,6 +19,16 @@ existing content helper when requesting the Expressive label. The opt-in sizes
 use the AndroidX [Button token family](https://android.googlesource.com/platform/frameworks/support.git/+/HEAD/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/ButtonMediumTokens.kt)
 version 41.1.19 for height, icon, padding, label role, stroke and corner roles.
 
+Material3ScrollField uses the native Qt Quick Tumbler for finite/looping lists,
+arrow-key focus, taps and swipes. Supply `values`, `currentIndex`, `label`, and
+acknowledge `indexChangeRequested` in your own state. `inputMode` switches to a
+native text editor; exact listed values can be committed, while invalid text never
+changes the index. Its default viewport is 120px with 52px item slots, from
+[ScrollFieldDefaults](https://github.com/androidx/androidx/blob/androidx-main/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/ScrollField.kt).
+The native Tumbler adapts the visual presentation without copying Android's
+custom motion implementation. The inline Material3TimePicker now accepts `Scroll`
+while preserving the Clock and Input enumerators and controlled hour/minute API.
+
 Use `textFieldExpressiveFilled` for the rounded tonal field or
 `textFieldConnectedFirst`, `textFieldConnectedMiddle`, `textFieldConnectedLast`
 for stacked connected groups with independent native text input. The AndroidX
@@ -26,5 +36,3 @@ for stacked connected groups with independent native text input. The AndroidX
 exposes Medium rounded shape and tonal surface container. Connected inner
 corners use this kit's 4px shape as an adaptation, not a claimed official
 connected-layout token. Baseline filled and outlined variations stay unchanged.
-
-ScrollField and the Scroll mode of TimePicker remain a separate experiment until native pointer/touch and format-switch regressions pass. They are not exported by this verified core slice.

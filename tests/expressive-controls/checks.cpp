@@ -1,0 +1,147 @@
+#include <QGuiApplication>
+#include <QQmlApplicationEngine>
+#include <QQuickItem>
+#include <QQuickWindow>
+#include <QScreen>
+#include <QSignalSpy>
+#include <QTest>
+
+class ExpressiveControlsCheck final : public QObject
+{
+    Q_OBJECT
+private slots:
+    void nativeControls()
+    {
+        QQmlApplicationEngine engine;
+        engine.addImportPath(QStringLiteral(QAVSI_EXPRESSIVE_IMPORT_PATH));
+        engine.load(QUrl::fromLocalFile(QStringLiteral(QAVSI_EXPRESSIVE_FIXTURE)));
+        QVERIFY(!engine.rootObjects().isEmpty());
+        auto *window = qobject_cast<QQuickWindow *>(engine.rootObjects().constFirst());
+        QVERIFY(window);
+        QVERIFY(QTest::qWaitForWindowExposed(window));
+        auto *button = window->findChild<QQuickItem *>("compactButton");
+        QVERIFY(button);
+        QTRY_COMPARE(button->height(), 40.0);
+        auto *background = button->findChild<QQuickItem *>("material3.small.background");
+        QVERIFY(background);
+        auto *initialScroll = window->findChild<QQuickItem *>("scrollField");
+        QVERIFY(initialScroll);
+        auto *initialWheel = initialScroll->findChild<QQuickItem *>("material3.scrollField.tumbler");
+        QVERIFY(initialWheel);
+        QTRY_COMPARE(initialWheel->property("currentIndex").toInt(), 1);
+        QTRY_VERIFY(initialScroll->property("ready").toBool());
+        QTest::qWait(300);
+        QCOMPARE(window->property("hour").toInt(), 9);
+        QCOMPARE(window->property("minute").toInt(), 30);
+        QCOMPARE(background->height(), 40.0);
+        const auto screenshots = qEnvironmentVariable("QAVSI_EXPRESSIVE_SCREENSHOT_DIR");
+        if (!screenshots.isEmpty())
+            QVERIFY(window->grabWindow().save(screenshots + "/expressive-desktop.png"));
+        window->setProperty("touchDensity", true);
+        const QStringList touchNames{"compactButton", "iconButton", "checkBox", "radioButton", "switchButton", "chip"};
+        for (const auto &name : touchNames) {
+            auto *item = window->findChild<QQuickItem *>(name);
+            QVERIFY2(item, qPrintable(name));
+            QTRY_VERIFY2(item->height() >= 48 && item->width() >= 48, qPrintable(name));
+        }
+        QTRY_COMPARE(background->height(), 40.0);
+        if (!screenshots.isEmpty())
+            QVERIFY(window->grabWindow().save(screenshots + "/expressive-touch.png"));
+        auto *device = QTest::createTouchDevice();
+        const auto edge = button->mapToScene(QPointF(button->width() / 2, 1)).toPoint();
+        QTest::touchEvent(window, device).press(0, edge, window);
+        QTest::touchEvent(window, device).release(0, edge, window);
+        QTRY_COMPARE(window->property("activationCount").toInt(), 1);
+        button->forceActiveFocus(Qt::TabFocusReason);
+        QTest::keyClick(window, Qt::Key_Space);
+        QTRY_COMPARE(window->property("activationCount").toInt(), 2);
+        const QList<QPair<QString, int>> expressive{{"medium", 56}, {"large", 96}, {"extraLarge", 136}};
+        for (const auto &[name, expected] : expressive) {
+            auto *item = window->findChild<QQuickItem *>(name);
+            QVERIFY(item);
+            QTRY_COMPARE(item->height(), qreal(expected));
+            auto *content = item->property("contentItem").value<QQuickItem *>();
+            QVERIFY(content);
+            QCOMPARE(content->property("labelFont").value<QFont>().pixelSize(), expected == 56 ? 16 : expected == 96 ? 24 : 32);
+        }
+        auto *connectedFirst = window->findChild<QQuickItem *>("connectedFirst");
+        auto *connectedLast = window->findChild<QQuickItem *>("connectedLast");
+        QVERIFY(connectedFirst && connectedLast);
+        connectedFirst->forceActiveFocus(Qt::TabFocusReason);
+        QTest::keyClick(window, Qt::Key_A);
+        QCOMPARE(connectedFirst->property("text").toString(), QStringLiteral("a"));
+        connectedLast->forceActiveFocus(Qt::TabFocusReason);
+        QTest::keyClick(window, Qt::Key_B);
+        QCOMPARE(connectedLast->property("text").toString(), QStringLiteral("b"));
+        auto *scroll = window->findChild<QQuickItem *>("scrollField");
+        QVERIFY(scroll);
+        auto *wheel = scroll->findChild<QQuickItem *>("material3.scrollField.tumbler");
+        QVERIFY(wheel);
+        wheel->forceActiveFocus(Qt::TabFocusReason);
+        QTest::keyClick(window, Qt::Key_Down);
+        QTRY_COMPARE(window->property("scrollIndex").toInt(), 2);
+        window->setProperty("scrollIndex", 4);
+        QTRY_COMPARE(wheel->property("currentIndex").toInt(), 4);
+        QTest::keyClick(window, Qt::Key_Down);
+        QTRY_COMPARE(window->property("scrollIndex").toInt(), 0);
+        QTRY_VERIFY(!wheel->property("moving").toBool());
+        QTest::qWait(400);
+        const auto nextRow = scroll->mapToScene(QPointF(scroll->width() / 2, 110)).toPoint();
+        QSignalSpy tapRequests(scroll, SIGNAL(indexChangeRequested(int)));
+        QVERIFY(tapRequests.isValid());
+        QVERIFY2(window->screen()->geometry().contains(window->mapToGlobal(nextRow)), "Synthetic touch point must be inside the platform screen");
+        auto *wheelDevice = QTest::createTouchDevice();
+        auto tap = QTest::touchEvent(window, wheelDevice, false);
+        tap.press(0, nextRow, window).commit();
+        QTest::qWait(40);
+        tap.release(0, nextRow, window).commit();
+        QTRY_COMPARE(window->property("scrollIndex").toInt(), 1);
+        QCOMPARE(tapRequests.size(), 1);
+        QCOMPARE(tapRequests.first().first().toInt(), 1);
+        // A slow native swipe over one 52px slot must also change the selection.
+        const auto center = scroll->mapToScene(QPointF(scroll->width() / 2, 60)).toPoint();
+        auto swipe = QTest::touchEvent(window, wheelDevice, false);
+        swipe.press(0, center, window).commit();
+        QTest::qWait(40);
+        for (int dy : {16, 32, 52}) {
+            swipe.move(0, center - QPoint(0, dy), window).commit();
+            QTest::qWait(60);
+        }
+        swipe.release(0, center - QPoint(0, 52), window).commit();
+        QTRY_VERIFY(!wheel->property("moving").toBool());
+        QTRY_COMPARE(window->property("scrollIndex").toInt(), 2);
+        scroll->setProperty("inputMode", true);
+        auto *editor = scroll->findChild<QQuickItem *>("material3.scrollField.input");
+        QVERIFY(editor);
+        editor->setProperty("text", "30");
+        editor->forceActiveFocus(Qt::TabFocusReason);
+        QTest::keyClick(window, Qt::Key_Return);
+        QTRY_COMPARE(window->property("scrollIndex").toInt(), 2);
+        editor->setProperty("text", "invalid");
+        QTest::keyClick(window, Qt::Key_Return);
+        QCOMPARE(window->property("scrollIndex").toInt(), 2);
+        QVERIFY(!scroll->property("inputAcceptable").toBool());
+        auto *time = window->findChild<QQuickItem *>("timePicker");
+        QVERIFY(time);
+        auto *hours = time->findChild<QQuickItem *>("material3.time.scrollHours");
+        QVERIFY(hours);
+        auto *hourWheel = hours->findChild<QQuickItem *>("material3.scrollField.tumbler");
+        QVERIFY(hourWheel);
+        hourWheel->forceActiveFocus(Qt::TabFocusReason);
+        QTest::keyClick(window, Qt::Key_Down);
+        QTRY_COMPARE(window->property("hour").toInt(), 10);
+        time->setProperty("use24Hour", false);
+        window->setProperty("hour", 23);
+        QTRY_COMPARE(hourWheel->property("currentIndex").toInt(), 10);
+        QTRY_VERIFY(hours->property("ready").toBool());
+        hourWheel->forceActiveFocus(Qt::TabFocusReason);
+        QTest::keyClick(window, Qt::Key_Down);
+        QTRY_COMPARE(window->property("hour").toInt(), 12);
+        time->setProperty("displayMode", 1);
+        QCOMPARE(time->property("displayMode").toInt(), 1);
+        time->setProperty("displayMode", 2);
+        QCOMPARE(time->property("displayMode").toInt(), 2);
+    }
+};
+QTEST_MAIN(ExpressiveControlsCheck)
+#include "checks.moc"
