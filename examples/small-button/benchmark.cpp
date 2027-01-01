@@ -78,13 +78,13 @@ int benchmarkFeedback(QQmlApplicationEngine &engine, QQuickWindow &window)
     const auto hovered = window.grabWindow();
     window.setProperty("phase", expansionMs / (3 * cycleMs));
     const auto wave = window.grabWindow();
-    const bool qcmUniforms = qAbs(window.property("pulse").toDouble() - 0.12) < 0.0001
-        && qAbs(window.property("stateLayerOpacity").toDouble() - 0.12) < 0.0001
+    const bool materialUniforms = qAbs(window.property("pulse").toDouble() - 0.10) < 0.0001
+        && qAbs(window.property("stateLayerOpacity").toDouble()) < 0.0001
         && window.property("progress").toDouble() > 0
         && window.property("progress").toDouble() < 0.4;
     animation->setProperty("paused", false);
-    if (idle.isNull() || hovered.isNull() || wave.isNull() || !qcmUniforms) {
-        qCritical() << "Benchmark scene produced no snapshot or does not drive QCM uniforms";
+    if (idle.isNull() || hovered.isNull() || wave.isNull() || !materialUniforms) {
+        qCritical() << "Benchmark scene produced no snapshot or does not drive Material uniforms";
         return 5;
     }
     const auto pixel = [](const QImage &image, QQuickItem *cell, QPointF local) {
@@ -229,7 +229,7 @@ int benchmarkFeedback(QQmlApplicationEngine &engine, QQuickWindow &window)
         {"frameP95Ms", percentile(0.95)},
         {"warmupMs", 2000},
         {"sampleMs", 5000},
-        {"rippleProfile", "QCM: 450 ms press / 350 ms release / two 150 ms fades; wave/base alpha 0.12; shader noise only"},
+        {"rippleProfile", "M3: 75 ms fade-in / 225 ms expansion / 150 ms fade-out, press alpha 0.10"},
         {"measurement", "vsync-paced feedback-only scene; process CPU; frameSwapped intervals; no GPU timer"}
     };
     qInfo().noquote() << "BENCHMARK" << QJsonDocument(report).toJson(QJsonDocument::Compact);

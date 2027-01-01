@@ -56,7 +56,6 @@ Rectangle {
             root.bottomLeftRadius, root.bottomRightRadius)
         stateOpacity: root.stateOpacity
         pressOpacity: root.tokens.menuRippleOpacity
-        restartOnPress: true
         feedbackObjectName: "material3.menuitem.feedback"
     }
 }

@@ -300,6 +300,19 @@ int main(int argc, char **argv)
     auto baseline = create(engine, themeSource());
     if (!baseline)
         return 2;
+    for (const auto *role : {"rippleOpacity", "navigationRippleOpacity", "menuRippleOpacity", "interactionOpacity"})
+        expect(qAbs(baseline->property(role).toDouble() - 0.10) < 0.0001, QString::fromLatin1(role));
+    for (const auto *role : {"switchStateLayerDiameter", "checkBoxStateLayerDiameter", "radioStateLayerDiameter"})
+        expect(baseline->property(role).toInt() == 40, QString::fromLatin1(role));
+    expect(baseline->property("switchThumbPressedDiameter").toInt() == 28,
+           QStringLiteral("switch thumb stays inside the state layer"));
+    for (const bool dark : {false, true}) {
+        baseline->setProperty("dark", dark);
+        expect(color(baseline.get(), "checkBoxPressedStateLayer") == color(baseline.get(), "primary")
+                   && color(baseline.get(), "checkBoxSelectedPressedStateLayer") == color(baseline.get(), "surfaceForeground"),
+               QStringLiteral("CheckBox press uses the next selection's ink"));
+    }
+    baseline->setProperty("dark", false);
     struct TypeMetric { const char *role; int size; int lineHeight; QFont::Weight weight; double tracking; };
     const TypeMetric scale[] = {
         {"displayLarge", 57, 64, QFont::Normal, -0.25},

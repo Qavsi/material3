@@ -67,6 +67,24 @@ void checkTheme(QQuickWindow &window, QQuickItem *button, QQuickItem *themeButto
 void checkActivation(QQuickWindow &window, QQuickItem *button, QQuickItem *disabled,
                      QQuickItem *themeButton)
 {
+    if (window.rendererInterface()->graphicsApi() == QSGRendererInterface::Metal) {
+        // Compare the same strip just below the painted surface in each state.
+        const auto below = [&] {
+            const auto image = window.grabWindow();
+            const auto origin = button->mapToScene(QPointF(8, button->height() + 1));
+            const auto scale = image.devicePixelRatio();
+            return image.copy(qRound(origin.x() * scale), qRound(origin.y() * scale),
+                              qRound((button->width() - 16) * scale), qRound(3 * scale));
+        };
+        QTest::mouseMove(&window, QPoint(2, 2));
+        const auto idle = below();
+        QTest::mouseMove(&window, center(button));
+        const auto hover = below();
+        QTest::mousePress(&window, Qt::LeftButton, Qt::NoModifier, center(button));
+        expect(!idle.isNull() && hover != idle && below() == idle,
+               "filled button lifts only while hovered");
+        QTest::mouseRelease(&window, Qt::LeftButton, Qt::NoModifier, center(button));
+    }
     QSignalSpy clicked(button, SIGNAL(clicked()));
     QTest::mouseClick(&window, Qt::LeftButton, Qt::NoModifier, center(button));
     expect(clicked.size() == 1, "one pointer click activates the button once");
@@ -78,6 +96,8 @@ void checkActivation(QQuickWindow &window, QQuickItem *button, QQuickItem *disab
     QTest::keyClick(&window, Qt::Key_Space);
     expect(clicked.size() == 2, "Space activates the focused button once");
 
+    expect(paintsPrimary(window, disabled, QColor("#e8e1e9")),
+           "disabled filled button paints 10% on-surface over the light surface");
     QSignalSpy disabledClicked(disabled, SIGNAL(clicked()));
     QTest::mouseClick(&window, Qt::LeftButton, Qt::NoModifier, center(disabled));
     expect(disabledClicked.isEmpty(), "a disabled button cannot be activated");
@@ -101,6 +121,23 @@ void checkReducedMotion(QQuickWindow &window, QQuickItem *button, QQuickItem *mo
         == Qt::MotionPreference::ReducedMotion;
     expect(style->property("effectiveReducedMotion").toBool() == systemReduced,
            "the default motion policy respects the OS accessibility preference");
+    // M3 on-primary at 10% over the light primary, sampled away from the label.
+    const QColor pressedPrimary("#7662ad");
+    QTest::mouseMove(&window, center(button));
+    QTest::mousePress(&window, Qt::LeftButton, Qt::NoModifier, center(button));
+    QTest::qWait(350);
+    expect(paintsPrimary(window, button, pressedPrimary),
+           "held press covers the button with one 10% state layer");
+    QTest::mouseRelease(&window, Qt::LeftButton, Qt::NoModifier, center(button));
+    // Re-press during release and move away. A short tap must still paint and settle.
+    QTest::mouseClick(&window, Qt::LeftButton, Qt::NoModifier, center(button));
+    QTest::mouseMove(&window, QPoint(2, 2));
+    if (!systemReduced) {
+        expect(QTest::qWaitFor([&] { return paintsPrimary(window, button, pressedPrimary); }, 500),
+               "quick tap produces a visible ripple");
+        expect(QTest::qWaitFor([&] { return paintsPrimary(window, button, QColor("#6750a4")); }, 800),
+               "quick tap returns to idle without a stuck layer");
+    }
     QTest::mouseClick(&window, Qt::LeftButton, Qt::NoModifier, center(motionButton));
     expect(style->property("effectiveReducedMotion").toBool(), "the caller can request reduced motion");
     QTest::mouseMove(&window, center(button));
@@ -108,6 +145,8 @@ void checkReducedMotion(QQuickWindow &window, QQuickItem *button, QQuickItem *mo
     QSignalSpy clicked(button, SIGNAL(clicked()));
     QTest::mousePress(&window, Qt::LeftButton, Qt::NoModifier, center(button));
     const auto pressed = renderedButton(window, button);
+    expect(paintsPrimary(window, button, pressedPrimary),
+           "reduced motion uses the same 10% pressed color");
     // One temporal observation verifies static feedback; no ripple phase/timing contract.
     QTest::qWait(60);
     const auto held = renderedButton(window, button);

@@ -5,7 +5,6 @@
 
 #include <QPainter>
 #include <QPainterPath>
-#include <QRadialGradient>
 #include <algorithm>
 #include <cmath>
 
@@ -13,10 +12,6 @@ namespace {
 qreal unit(qreal value)
 {
     return std::isfinite(value) ? std::clamp(value, qreal(0), qreal(1)) : 0;
-}
-qreal subProgress(qreal start, qreal end, qreal progress)
-{
-    return std::clamp((progress - start) / (end - start), qreal(0), qreal(1));
 }
 }
 
@@ -68,38 +63,23 @@ void MaterialButtonFeedback::paint(QPainter *painter)
     }
 
     const qreal progress = unit(m_rippleProgress);
-    const qreal fade = std::min(subProgress(0, 0.13, progress),
-                               1 - subProgress(0.4, 1, progress));
-    const qreal waveAlpha = m_rippleColor.alphaF() * unit(m_rippleOpacity) * fade;
+    const qreal waveAlpha = m_rippleColor.alphaF() * unit(m_rippleOpacity);
     if (waveAlpha <= 0 || progress <= 0)
         return;
     const auto position = [](qreal value, qreal extent) {
         return std::isfinite(value) ? std::clamp(value, qreal(0), extent) : extent / 2;
     };
-    const QPointF touch(position(m_rippleOrigin.x(), container.width()),
+    const QPointF center(position(m_rippleOrigin.x(), container.width()),
                         position(m_rippleOrigin.y(), container.height()));
-    const qreal coverage = std::hypot(std::max(touch.x(), container.width() - touch.x()),
-                                      std::max(touch.y(), container.height() - touch.y()));
-    const qreal waveRadius = coverage * progress;
-    if (waveRadius <= 0)
-        return;
-    const qreal centerProgress = std::min(progress * 2, qreal(1));
-    const QPointF center = touch + (container.center() - touch) * centerProgress;
-    QRadialGradient wave(center, waveRadius * 1.5);
+    const qreal start = std::max(container.width(), container.height()) * 0.3;
+    const qreal end = std::hypot(container.width(), container.height()) / 2 + 8;
+    const qreal waveRadius = start + (end - start) * progress;
     QColor ink = m_rippleColor;
     ink.setAlphaF(waveAlpha);
-    wave.setColorAt(0, ink);
-    // Sample QCM softCircle's cubic edge (0.5R..1.5R), not a hard ellipse.
-    // Software deliberately omits the shader's noisy sparkle grids.
-    constexpr int edgeSteps = 8;
-    for (int i = 0; i <= edgeSteps; ++i) {
-        const qreal t = qreal(i) / edgeSteps;
-        QColor edgeColor = ink;
-        edgeColor.setAlphaF(waveAlpha * (1 - t * t * (3 - 2 * t)));
-        wave.setColorAt((0.5 + t) / 1.5, edgeColor);
-    }
     painter->save();
     painter->setClipPath(mask);
-    painter->fillRect(container, wave);
+    painter->setPen(Qt::NoPen);
+    painter->setBrush(ink);
+    painter->drawEllipse(center, waveRadius, waveRadius);
     painter->restore();
 }

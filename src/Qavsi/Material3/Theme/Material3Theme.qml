@@ -364,6 +364,8 @@ QtObject {
     readonly property color checkBoxDisabledGlyph: surface
     readonly property color checkBoxStateLayer: surfaceForeground
     readonly property color checkBoxSelectedStateLayer: primary
+    readonly property color checkBoxPressedStateLayer: primary
+    readonly property color checkBoxSelectedPressedStateLayer: surfaceForeground
 
     readonly property real radioColorChoiceDiameter: RadioRecipe.colorChoiceDiameter
     readonly property real radioColorChoiceSelectedDiameter: RadioRecipe.colorChoiceSelectedDiameter
@@ -399,7 +401,7 @@ QtObject {
     readonly property real switchThumbCheckedDiameter: SwitchRecipe.thumbCheckedDiameter
     readonly property real switchThumbPressedDiameter: SwitchRecipe.thumbPressedDiameter
     readonly property real switchIconSize: 16
-    readonly property real switchStateLayerDiameter: 28
+    readonly property real switchStateLayerDiameter: 40
     readonly property int switchColorDuration: 200
     readonly property int switchMotionDuration: shapeDuration
     readonly property int switchMotionEasing: shapeEasing
@@ -442,7 +444,7 @@ QtObject {
     readonly property real navigationDestinationSpacing: 12
 
     readonly property real navigationIconSize: 24
-    readonly property real navigationRippleOpacity: 0.10
+    readonly property real navigationRippleOpacity: rippleOpacity
     readonly property real navigationBarIndicatorWidth: 64
     readonly property real navigationBarIndicatorStartWidth: 48
     readonly property real navigationBarIndicatorHeight: 32
@@ -571,7 +573,7 @@ QtObject {
     readonly property real menuVerticalPadding: spacingSmall
     readonly property real menuItemHorizontalPadding: spacingMedium
     readonly property real menuItemSpacing: spacingMedium
-    readonly property real menuRippleOpacity: 0.10
+    readonly property real menuRippleOpacity: rippleOpacity
     readonly property int menuEnterDuration: 300
     readonly property int menuExitDuration: 150
     readonly property real menuClosedScale: 0.8
@@ -656,12 +658,13 @@ QtObject {
 
     readonly property real hoverOpacity: 0.08
     readonly property real interactionOpacity: 0.10
-    // QCM/Skia driver timings; not MDC-Android button duration tokens.
-    readonly property int rippleExpansionDuration: 450
-    readonly property int rippleReleaseDuration: 350
+    // AndroidX common bounded ripple. Keep the public release and hold tokens.
+    readonly property int rippleExpansionDuration: 225
+    readonly property int rippleReleaseDuration: rippleFadeDuration
+    readonly property int rippleFadeInDuration: 75
     readonly property int rippleFadeDuration: 150
-    readonly property real rippleHoldProgress: 0.4
-    readonly property real rippleOpacity: 0.12
+    readonly property real rippleHoldProgress: 1
+    readonly property real rippleOpacity: interactionOpacity
     readonly property int rippleNoiseDuration: 7000
     readonly property real rippleNoisePhase: rippleNoiseDuration / 214
     readonly property color rippleSparkleColor: Qt.rgba(1, 1, 1, 0.5)
@@ -697,6 +700,7 @@ QtObject {
         Qt.rgba(primaryForeground.r, primaryForeground.g, primaryForeground.b, hoverOpacity))
     readonly property color interactingPrimary: Qt.tint(primary,
         Qt.rgba(primaryForeground.r, primaryForeground.g, primaryForeground.b, interactionOpacity))
+    readonly property color disabledButtonContainer: Qt.alpha(surfaceForeground, 0.10)
     readonly property color disabledContainer: Qt.alpha(surfaceForeground, disabledContainerOpacity)
     readonly property color disabledLabel: Qt.alpha(surfaceForeground, disabledLabelOpacity)
 }

@@ -92,16 +92,16 @@ QtObject {
                 }
             }
         },
-        ButtonVariation { name: "filled"; sourceStyle: root.sourceStyle; tokens: root.tokens; containerColor: tokens.primary; contentColor: tokens.primaryForeground },
+        ButtonVariation { name: "filled"; hoverElevation: true; sourceStyle: root.sourceStyle; tokens: root.tokens; containerColor: tokens.primary; contentColor: tokens.primaryForeground },
         ButtonVariation { name: "elevated"; sourceStyle: root.sourceStyle; tokens: root.tokens; containerColor: tokens.surfaceContainerLow; contentColor: tokens.primary; elevated: true },
-        ButtonVariation { name: "filledTonal"; sourceStyle: root.sourceStyle; tokens: root.tokens; containerColor: tokens.secondaryContainer; contentColor: tokens.secondaryContainerForeground; checkedContainerColor: tokens.secondary; checkedContentColor: tokens.secondaryForeground },
+        ButtonVariation { name: "filledTonal"; hoverElevation: true; disabledFill: tokens.disabledContainer; sourceStyle: root.sourceStyle; tokens: root.tokens; containerColor: tokens.secondaryContainer; contentColor: tokens.secondaryContainerForeground; checkedContainerColor: tokens.secondary; checkedContentColor: tokens.secondaryForeground },
         ButtonVariation { name: "outline"; sourceStyle: root.sourceStyle; tokens: root.tokens; containerColor: tokens.transparent; contentColor: tokens.primary; outlined: true },
         ButtonVariation { name: "ghost"; sourceStyle: root.sourceStyle; tokens: root.tokens; containerColor: tokens.transparent; contentColor: tokens.primary },
         // A quiet action beside a filled one.
         ButtonVariation { name: "ghostNeutral"; sourceStyle: root.sourceStyle; tokens: root.tokens; containerColor: tokens.transparent; contentColor: tokens.surfaceVariantForeground },
         // Actions that destroy work.
         ButtonVariation { name: "ghostError"; sourceStyle: root.sourceStyle; tokens: root.tokens; containerColor: tokens.transparent; contentColor: tokens.error },
-        ButtonVariation { name: "filledError"; sourceStyle: root.sourceStyle; tokens: root.tokens; containerColor: tokens.error; contentColor: tokens.errorForeground },
+        ButtonVariation { name: "filledError"; hoverElevation: true; sourceStyle: root.sourceStyle; tokens: root.tokens; containerColor: tokens.error; contentColor: tokens.errorForeground },
         ButtonVariation { name: "checkable"; sourceStyle: root.sourceStyle; tokens: root.tokens; containerColor: tokens.secondaryContainer; contentColor: tokens.secondaryContainerForeground },
         SK.StyleVariation { name: "iconOnly"; control.padding: 0; control.spacing: 0 },
         ButtonSizeVariation { name: "buttonExtraSmall"; sourceStyle: root.sourceStyle; tokens: root.tokens; paintHeight: ButtonRecipe.extraSmallHeight; minimumIconSize: ButtonRecipe.extraSmallIconSize; pressedRadius: tokens.radiusSmall; horizontalPadding: tokens.buttonExtraSmallPadding },

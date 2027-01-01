@@ -50,7 +50,6 @@ SK.Button {
                 cornerRadii: Qt.vector4d(root.tokens.radiusSmall, 0, root.tokens.radiusSmall, 0)
                 stateOpacity: root.visualFocus ? root.tokens.interactionOpacity : root.hovered ? root.tokens.hoverOpacity : 0
                 pressOpacity: root.tokens.interactionOpacity
-                restartOnPress: true
                 feedbackEnabled: root.enabled && root.visible && root.Window.window?.visible === true
             }
         }
@@ -72,7 +71,6 @@ SK.Button {
                 cornerRadii: Qt.vector4d(0, root.tokens.radiusSmall, 0, root.tokens.radiusSmall)
                 stateOpacity: root.visualFocus ? root.tokens.interactionOpacity : root.hovered ? root.tokens.hoverOpacity : 0
                 pressOpacity: root.tokens.interactionOpacity
-                restartOnPress: true
                 feedbackEnabled: root.enabled && root.visible && root.Window.window?.visible === true
             }
             AppIcon {

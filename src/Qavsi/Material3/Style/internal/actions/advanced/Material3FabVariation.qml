@@ -46,6 +46,7 @@ SK.StyleVariation {
             color: variation.containerColor
             border.width: 0
             shadow.visible: variation.elevated
+            shadow.delegate: variation.sourceStyle.buttonDelegate.shadow
         }
         hovered.background.color: variation.containerColor
         pressed {

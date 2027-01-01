@@ -107,7 +107,6 @@ Item {
         stateOpacity: root.control.visualFocus ? root.tokens.interactionOpacity
             : root.control.hovered ? root.tokens.hoverOpacity : 0
         pressOpacity: root.tokens.interactionOpacity
-        restartOnPress: true
         feedbackObjectName: "material3.radio.feedback"
     }
     Rectangle {

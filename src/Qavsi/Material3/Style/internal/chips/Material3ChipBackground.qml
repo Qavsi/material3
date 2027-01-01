@@ -81,7 +81,6 @@ Item {
             : root.focusVisible ? root.tokens.interactionOpacity
             : root.control.hovered ? root.tokens.hoverOpacity : 0
         pressOpacity: root.tokens.interactionOpacity
-        restartOnPress: true
         feedbackObjectName: "material3.chip.feedback"
     }
     Rectangle {

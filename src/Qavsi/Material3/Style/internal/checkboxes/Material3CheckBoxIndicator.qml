@@ -19,7 +19,9 @@ Item {
         : active ? tokens.checkBoxActiveOutline : tokens.checkBoxOutline
     readonly property color container: control.enabled ? tokens.checkBoxSelectedIndicator : tokens.checkBoxDisabledIndicator
     readonly property color glyph: control.enabled ? tokens.checkBoxSelectedGlyph : tokens.checkBoxDisabledGlyph
-    readonly property color stateLayerColor: selected ? tokens.checkBoxSelectedStateLayer : tokens.checkBoxStateLayer
+    readonly property color stateLayerColor: control.pressed
+        ? selected ? tokens.checkBoxSelectedPressedStateLayer : tokens.checkBoxPressedStateLayer
+        : selected ? tokens.checkBoxSelectedStateLayer : tokens.checkBoxStateLayer
     readonly property bool feedbackEnabled: control.enabled && control.visible && control.opacity > 0
         && visible && opacity > 0 && Window.window && Window.window.visible
         && Window.window.visibility !== Window.Minimized
@@ -89,7 +91,6 @@ Item {
         stateOpacity: root.control.visualFocus ? root.tokens.interactionOpacity
             : root.control.hovered ? root.tokens.hoverOpacity : 0
         pressOpacity: root.tokens.interactionOpacity
-        restartOnPress: true
     }
     Rectangle {
         anchors.centerIn: parent
