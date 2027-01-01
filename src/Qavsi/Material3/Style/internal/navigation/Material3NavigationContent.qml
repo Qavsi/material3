@@ -70,7 +70,7 @@ Item {
             icon: root.control.icon
             display: T.AbstractButton.IconOnly
             font: root.control.font
-            defaultIconColor: root.reader.text.color
+            defaultIconColor: root.iconInk
             mirrored: root.control.mirrored
             Accessible.ignored: true
         }
