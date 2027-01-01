@@ -273,6 +273,14 @@ SK.Pane {
                         : number === root.dayNumber(root.rangeStart) || number === root.dayNumber(root.rangeEnd)
                     readonly property bool inRange: root.selectionMode === Material3DatePicker.Range
                         && number > root.dayNumber(root.rangeStart) && number < root.dayNumber(root.rangeEnd)
+                    readonly property bool rangeBandVisible: root.selectionMode === Material3DatePicker.Range
+                        && root.dayNumber(root.rangeStart) < root.dayNumber(root.rangeEnd)
+                        && (endpoint || inRange) && enabled
+                    readonly property int weekColumn: (model.date.getDay() - root.locale.firstDayOfWeek + 7) % 7
+                    readonly property real bandLeadingInset: number === root.dayNumber(root.rangeStart) ? width / 2
+                        : weekColumn === 0 ? 0 : -grid.spacing / 2
+                    readonly property real bandTrailingInset: number === root.dayNumber(root.rangeEnd) ? width / 2
+                        : weekColumn === 6 ? 0 : -grid.spacing / 2
                     implicitWidth: root.tokens.pickerDaySize
                     implicitHeight: root.tokens.pickerDaySize
                     text: model.day.toLocaleString(root.locale, "f", 0)
@@ -281,6 +289,18 @@ SK.Pane {
                     contentItem: Material3ButtonContent {
                         control: day
                         opacity: day.model.month === root.month ? 1 : 0.5
+                    }
+                    // Qt 6.12 SK.Button doesn't forward highlighted to its background reader.
+                    // Paint the continuous, noninteractive range strip behind native endpoint buttons.
+                    Rectangle {
+                        z: -2
+                        visible: day.rangeBandVisible
+                        x: root.mirrored ? day.bandTrailingInset : day.bandLeadingInset
+                        width: Math.max(0, day.width - day.bandLeadingInset - day.bandTrailingInset)
+                        height: Math.min(day.height, root.tokens.pickerDayIndicatorSize)
+                        anchors.verticalCenter: parent.verticalCenter
+                        color: root.tokens.secondaryContainer
+                        Accessible.ignored: true
                     }
                     Connections {
                         target: root

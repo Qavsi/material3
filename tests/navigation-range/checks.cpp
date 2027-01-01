@@ -3,6 +3,7 @@
 #include <QDate>
 #include <QDateTime>
 #include <QDir>
+#include <QImage>
 #include <QQmlApplicationEngine>
 #include <QLocale>
 #include <QQuickItem>
@@ -184,6 +185,34 @@ private slots:
         QTest::qWait(50);
         show("openSearch", search);
         close(search);
+    }
+    void dateRangeBandRendering()
+    {
+        show("openRange", range);
+        auto *tokens = range->property("tokens").value<QObject *>();
+        QVERIFY(tokens);
+        const auto ink = tokens->property("secondaryContainer").value<QColor>();
+        QVERIFY(ink.isValid());
+        QTest::qWait(60);
+        const auto image = window->grabWindow();
+        QVERIFY(!image.isNull());
+        const auto dpr = image.devicePixelRatio();
+        const QRect area(qRound(range->property("x").toReal() * dpr),
+                         qRound(range->property("y").toReal() * dpr),
+                         qRound(range->property("width").toReal() * dpr),
+                         qRound(range->property("height").toReal() * dpr));
+        const auto pickerImage = image.copy(area);
+        int longest = 0;
+        for (int y = 0; y < pickerImage.height(); ++y) {
+            int run = 0;
+            for (int x = 0; x < pickerImage.width(); ++x) {
+                run = pickerImage.pixelColor(x, y) == ink ? run + 1 : 0;
+                longest = qMax(longest, run);
+            }
+        }
+        QVERIFY2(longest >= qRound(2 * tokens->property("pickerDaySize").toReal() * dpr),
+                 "the interior selection paints a continuous range band across calendar days");
+        close(range);
     }
     void capture()
     {

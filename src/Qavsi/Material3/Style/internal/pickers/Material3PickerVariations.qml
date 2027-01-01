@@ -131,8 +131,8 @@ QtObject {
                 shadow.visible: false
             }
             highlighted {
-                text.color: root.tokens.surfaceForeground
-                background.color: root.tokens.secondaryContainer
+                text.color: root.tokens.secondaryContainerForeground
+                background.color: root.tokens.transparent
             }
             checked {
                 text.color: root.tokens.primaryForeground
