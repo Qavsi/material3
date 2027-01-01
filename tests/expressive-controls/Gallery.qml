@@ -45,6 +45,13 @@ SK.ApplicationWindow {
                 icon.name: "material:add"
                 contentItem: Material3ButtonContent { control: iconButton }
             }
+            SK.Button {
+                id: xsIcon
+                objectName: "xsIcon"
+                SK.StyleVariation.variations: ["iconExtraSmall", "iconFilled"]
+                icon.name: "material:add"
+                contentItem: Material3ButtonContent { control: xsIcon }
+            }
             SK.CheckBox { objectName: "checkBox"; text: qsTr("Check") }
             SK.RadioButton { objectName: "radioButton"; text: qsTr("Radio") }
             SK.Switch { objectName: "switchButton"; text: qsTr("Switch") }

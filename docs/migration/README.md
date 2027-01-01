@@ -83,9 +83,9 @@ buton yeniden oluşturularak gizlenmez.
   Common/Icon için beş XS–XL boyutunu destekler. Library L/XL sözleşmeleri
   yalnız `checks.cpp` içindeki test-only `QQmlComponent` native SK.Button
   fixture'larına aittir; gizli QML galeri örnekleri değildir.
-- Standalone icon: optical/native XS 30/40, S 40/48, M 56/64, L 96/104, XL 136/144.
+- Standalone icon: optical/native XS 32/40, S 40/48, M 56/64, L 96/104, XL 136/144.
   Native StyleKit `background.margins` → inset; Theme inset 4/padding 8 kullanır.
-  XS minimum 40 için inset 5 olur; kaynak native hedefi 38'dir. Caller açık
+  XS simge boyutu 20 px. Caller açık
   width/height bağladığında background inset'lerin içinde büyür.
 - Toggle Standard transparent/primary; Filled/Tonal unchecked `surfaceContainerHighest`,
   checked primary/secondary-container; Outlined checked inverse-surface ve

@@ -47,6 +47,14 @@ private slots:
                 return capture->image();
             return QImage{};
         };
+        auto *xs = window->findChild<QQuickItem *>("xsIcon");
+        QVERIFY(xs);
+        QTRY_COMPARE(xs->height(), 40.0);
+        QTRY_COMPARE(xs->width(), 40.0);
+        auto *xsContent = xs->property("contentItem").value<QQuickItem *>();
+        QVERIFY(xsContent);
+        QCOMPARE(xsContent->property("iconWidth").toInt(), 20);
+        QCOMPARE(xs->property("topInset").toInt(), 4);
         const auto desktopPaint = paint();
         QVERIFY(!desktopPaint.isNull());
         QCOMPARE(desktopPaint.pixelColor(desktopPaint.width() / 2, 1), ink);
@@ -54,12 +62,13 @@ private slots:
         if (!screenshots.isEmpty())
             QVERIFY(window->grabWindow().save(screenshots + "/expressive-desktop.png"));
         window->setProperty("touchDensity", true);
-        const QStringList touchNames{"compactButton", "iconButton", "checkBox", "radioButton", "switchButton", "chip"};
+        const QStringList touchNames{"compactButton", "iconButton", "xsIcon", "checkBox", "radioButton", "switchButton", "chip"};
         for (const auto &name : touchNames) {
             auto *item = window->findChild<QQuickItem *>(name);
             QVERIFY2(item, qPrintable(name));
             QTRY_VERIFY2(item->height() >= 48 && item->width() >= 48, qPrintable(name));
         }
+        QCOMPARE(xs->property("topInset").toInt(), 8);
         const auto touchPaint = paint();
         QVERIFY(!touchPaint.isNull());
         const int paintInset = qRound(4 * touchPaint.devicePixelRatio());

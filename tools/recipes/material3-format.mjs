@@ -409,15 +409,11 @@ export function formatMaterial3IconButtonRecipe(dictionary) {
       const value = requiredValue(values, tokenPath);
       if (dictionary.tokens.style?.material3?.iconButton?.[size]?.[field]?.$type !== 'dimension')
         throw new Error(`${tokenPath} must declare $type 'dimension'`);
-      const automatic = size === 'extraSmall' && field !== 'iconSize';
-      if (typeof value !== 'number' || !Number.isFinite(value) || value < 0 || (!automatic && value === 0))
-        throw new Error(`${tokenPath} must be a finite ${automatic ? 'nonnegative' : 'positive'} dimension`);
+      if (typeof value !== 'number' || !Number.isFinite(value) || value <= 0)
+        throw new Error(`${tokenPath} must be a finite positive dimension`);
       return [field, value];
     }));
-    if (size === 'extraSmall') {
-      if (ICON_BUTTON_METRICS.some(field => field !== 'iconSize' && fields[field] !== 0))
-        throw new Error('Material3 extra-small icon geometry must remain automatic');
-    } else if (fields.iconSize > fields.containerHeight || fields.iconSize > fields.narrowWidth) {
+    if (fields.iconSize > fields.containerHeight || fields.iconSize > fields.narrowWidth) {
       throw new Error('Material3 icon button glyph must fit every container');
     }
     if (fields.narrowWidth > fields.defaultWidth || fields.defaultWidth > fields.wideWidth)
