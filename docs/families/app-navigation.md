@@ -133,3 +133,46 @@ This test uses the shell's public native aliases and no
 private delegate selectors. The public side-sheet background must remain inside
 the host window, including its trailing edge. Source and relocated installed
 consumers use the same exported module.
+
+## Top app bars and focused search
+
+`Material3TopAppBar` keeps the native ToolBar, adds a page title and native
+navigation/action slots, and is separate from the existing pill-shaped
+action toolbar. Small and Search use a 64px bar; MediumFlexible uses
+112/136px and LargeFlexible 120/152px without/with supporting text.
+The caller supplies the scroll position; the flexible bar collapses toward
+64px and applies a surface-container fill when scrolled. It does not take
+ownership of scrolling, navigation state or actions.
+
+```qml
+Material3TopAppBar {
+    id: appBar
+    variant: Material3TopAppBar.Search
+    searchText: qsTr("Find documents")
+    onSearchRequested: search.open()
+    Material3SearchView {
+        id: search
+        anchorItem: appBar.searchEntry
+        results: documentSearch.suggestions
+        onQueryEdited: text => documentSearch.update(text)
+        onSearchSubmitted: text => documentSearch.submit(text)
+        onResultActivated: (index, text) => documentSearch.open(index)
+    }
+}
+```
+
+The caller's results array contains strings or objects with `text`, optional
+`supportingText`, `iconName` and `enabled`. Replace the array when publishing new
+suggestions/results. Qavsi does not implement search, ranking, filtering or
+network activity. The native Popup docks in larger windows and occupies the
+overlay in compact windows. The input is focused on opening; Up/Down navigate
+enabled results, Enter submits from the editor or selects a focused result,
+Escape dismisses. Selection, the close button and Escape return focus to the
+visible anchor; an outside click does not force focus away from its target. The
+native delegate owns pointer and keyboard activation.
+A result selection emits the index and label and closes the view; it does not
+overwrite the caller's query.
+
+Reference: [Material search](https://m3.material.io/components/search/guidelines),
+[app bar specifications](https://m3.material.io/components/app-bars/specs),
+and Compose Material 3 app bar size/type tokens (version 41.1.19).

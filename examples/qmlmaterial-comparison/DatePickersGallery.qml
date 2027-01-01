@@ -48,6 +48,21 @@ ColumnLayout {
             onClicked: inlinePicker.selectionMode = Material3DatePicker.Range
         }
     }
+    SK.Button {
+        id: rangeDialogButton
+        Layout.alignment: Qt.AlignHCenter
+        text: qsTr("Open date range dialog")
+        contentItem: Material3ButtonContent { control: rangeDialogButton }
+        onClicked: rangeDialog.open()
+        Material3DateRangePickerDialog {
+            id: rangeDialog
+            rangeStart: root.rangeStart
+            rangeEnd: root.rangeEnd
+            minimumDate: root.minimumDate
+            maximumDate: root.maximumDate
+            onAcceptedRange: (start, end) => { root.rangeStart = start; root.rangeEnd = end }
+        }
+    }
     Material3DatePicker {
         id: inlinePicker
         objectName: "comparison.pickers.date.inline"

@@ -59,6 +59,62 @@ Column {
             }
         }
     }
+    DemoCard {
+        width: parent.width
+        tokens: root.tokens
+        title: qsTr("Top app bars and focused search")
+        Material3TopAppBar {
+            width: parent.width
+            title: qsTr("Library")
+            navigationActions: [SK.Button {
+                id: menuAction
+                text: qsTr("Navigation")
+                display: SK.Button.IconOnly
+                icon.name: "material:menu"
+                Accessible.name: text
+                SK.StyleVariation.variations: ["iconSmall", "iconStandard"]
+                contentItem: Material3ButtonContent { control: menuAction }
+                onClicked: previewWindow.show()
+            }]
+        }
+        Material3TopAppBar {
+            width: parent.width
+            variant: Material3TopAppBar.MediumFlexible
+            title: qsTr("Recent documents")
+            supportingText: qsTr("Last opened")
+            scrollOffset: collapse.value
+        }
+        Material3TopAppBar {
+            width: parent.width
+            variant: Material3TopAppBar.LargeFlexible
+            title: qsTr("Workspace")
+            scrollOffset: collapse.value
+        }
+        SK.Slider {
+            id: collapse
+            width: parent.width
+            from: 0; to: 88
+            Accessible.name: qsTr("App bar scroll offset")
+        }
+        Material3TopAppBar {
+            id: searchBar
+            width: parent.width
+            variant: Material3TopAppBar.Search
+            searchText: searchView.query.length > 0 ? searchView.query : qsTr("Search library")
+            onSearchRequested: searchView.open()
+            Material3SearchView {
+                id: searchView
+                anchorItem: searchBar.searchEntry
+                placeholderText: qsTr("Search library")
+                results: [
+                    { text: qsTr("Design system"), supportingText: qsTr("Design notes") },
+                    { text: qsTr("Roadmap"), supportingText: qsTr("Project plan") },
+                    { text: qsTr("Release notes"), supportingText: qsTr("Documentation") }
+                ].filter(row => row.text.toLocaleLowerCase().includes(query.toLocaleLowerCase()))
+                onResultActivated: (index, text) => query = text
+            }
+        }
+    }
     // Keep StyleKit contexts alive when the native preview window is closed/reopened.
     SK.ApplicationWindow {
         id: previewWindow

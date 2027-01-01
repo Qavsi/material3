@@ -55,3 +55,28 @@ come from the date bounds. Years use a virtualized 3-column GridView (312px,
 transparent/selected-tonal, disabled and feedback states in the StyleKit layer.
 Calendar arrows, PageUp/Down and Home/End move focus; Enter/Space select.
 The calendar body stays 312px tall across all three views.
+
+## Native date range dialog
+
+```qml
+Material3DateRangePickerDialog {
+    id: rangePicker
+    rangeStart: booking.startDate
+    rangeEnd: booking.endDate
+    minimumDate: booking.minimumDate
+    maximumDate: booking.maximumDate
+    onAcceptedRange: (start, end) => booking.setRange(start, end)
+}
+```
+
+The dialog hosts the existing inline range editor. Opening initializes an
+independent draft from the caller's dates; choosing a start or end date
+changes only the draft. The OK button is enabled only for an in-bounds,
+ordered complete range. Input mode validates live text rather than submitting
+the previous valid dates when the text is malformed. Cancel/Escape leave caller
+bindings unchanged, and reopening resets the initial draft. A successful accept
+emits a single range signal; the caller owns persistence. Range selection uses
+calendar days, not elapsed milliseconds. The dialog is a native Qt desktop
+dialog rather than a platform-specific full-screen mobile picker.
+
+Reference: [Material date picker guidelines](https://m3.material.io/components/date-pickers/guidelines).

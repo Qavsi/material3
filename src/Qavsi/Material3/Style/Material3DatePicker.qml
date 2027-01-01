@@ -42,6 +42,15 @@ SK.Pane {
     property int year: isNaN(selectedDate.getTime()) ? minimumDate.getFullYear() : selectedDate.getFullYear()
     readonly property bool selectionValid: selectionMode === Material3DatePicker.Single ? isSelectable(selectedDate)
         : isSelectable(rangeStart) && isSelectable(rangeEnd) && dayNumber(rangeStart) <= dayNumber(rangeEnd)
+    // A dialog must validate the current text, not only the last committed dates.
+    readonly property date pendingRangeStart: displayMode === Material3DatePicker.Input ? startInput.parsedDate : rangeStart
+    readonly property date pendingRangeEnd: displayMode === Material3DatePicker.Input ? endInput.parsedDate : rangeEnd
+    readonly property bool pendingRangeValid: isSelectable(pendingRangeStart) && isSelectable(pendingRangeEnd)
+        && dayNumber(pendingRangeStart) <= dayNumber(pendingRangeEnd)
+    function resetRangeInputs(): void {
+        startInput.resetDraft()
+        endInput.resetDraft()
+    }
     readonly property Material3Theme tokens: (SK.StyleKit.style as Material3Style)?.tokens ?? fallbackTokens
     readonly property Material3Theme fallbackTokens: Material3Theme { }
     signal selectedDateChangeRequested(date date)
@@ -190,6 +199,7 @@ SK.Pane {
             visible: root.displayMode === Material3DatePicker.Input
             Material3DateInput {
                 id: startInput
+                objectName: "material3.date.startInput"
                 Layout.fillWidth: true
                 placeholderText: root.selectionMode === Material3DatePicker.Single ? qsTr("Date") : qsTr("Start date")
                 TextFieldSupport.supportingText: root.inputDateFormat
@@ -205,6 +215,8 @@ SK.Pane {
                 }
             }
             Material3DateInput {
+                id: endInput
+                objectName: "material3.date.endInput"
                 Layout.fillWidth: true
                 visible: root.selectionMode === Material3DatePicker.Range
                 placeholderText: qsTr("End date")

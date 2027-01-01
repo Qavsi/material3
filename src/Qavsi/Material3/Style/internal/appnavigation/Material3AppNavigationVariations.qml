@@ -22,6 +22,34 @@ QtObject {
             }
         },
         SK.StyleVariation {
+            name: "searchAppBarEntry"
+            control {
+                leftPadding: root.tokens.searchMetrics.horizontalPadding
+                rightPadding: root.tokens.searchMetrics.horizontalPadding
+                topPadding: 0; bottomPadding: 0
+                spacing: root.tokens.searchMetrics.spacing
+                text { color: root.tokens.surfaceForeground; alignment: Qt.AlignLeft | Qt.AlignVCenter }
+                background {
+                    width: root.tokens.searchMinimumWidth
+                    height: root.tokens.searchHeight
+                    color: root.tokens.surfaceContainerHigh
+                    radius: root.tokens.searchHeight / 2
+                    border.width: 0
+                    shadow.visible: false
+                    data: SmallButtonParameters {
+                        tokens: root.tokens
+                        reduceMotion: root.sourceStyle.effectiveReducedMotion
+                        minimumIconSize: root.tokens.searchMetrics.iconSize
+                    }
+                }
+                hovered.background.color: root.tokens.surfaceContainerHigh
+                focused.background.color: root.tokens.surfaceContainerHigh
+                pressed.background.color: root.tokens.surfaceContainerHigh
+                pressed.background.radius: root.tokens.searchHeight / 2
+                disabled { text.color: root.tokens.disabledLabel; background.color: root.tokens.disabledContainer }
+            }
+        },
+        SK.StyleVariation {
             name: "searchField"
             textField {
                 leftPadding: root.tokens.searchMetrics.horizontalPadding

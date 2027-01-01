@@ -198,7 +198,8 @@ qt_add_qml_module(${module_target} SHARED
     IMPORTS TARGET QavsiMaterial3Theme Qavsi.Icons
     IMPORT_PATH "${QavsiIcons_QML_IMPORT_DIR}"
     DEPENDENCIES QtQuick.Controls.impl QtQuick.Controls.Basic QtQuick.Layouts QtQuick.Shapes
-    QML_FILES internal/pickers/Material3DateMath.js ${material3_scrollbar_files} Material3DatePicker.qml Material3DatePickerDialog.qml Material3DateTextField.qml Material3TimePicker.qml Material3TimePickerDialog.qml Material3BottomSheet.qml Material3ColorPicker.qml Material3ColorPickerDialog.qml Material3ColorPickerButton.qml Material3Carousel.qml Material3CarouselItem.qml Material3CarouselImageDelegate.qml ${material3_carousel_files} ${material3_picker_files} ${material3_other_control_files} internal/feedback/Material3Ripple.qml
+    QML_FILES Material3SearchView.qml Material3TopAppBar.qml Material3DateRangePickerDialog.qml
+        internal/pickers/Material3DateMath.js ${material3_scrollbar_files} Material3DatePicker.qml Material3DatePickerDialog.qml Material3DateTextField.qml Material3TimePicker.qml Material3TimePickerDialog.qml Material3BottomSheet.qml Material3ColorPicker.qml Material3ColorPickerDialog.qml Material3ColorPickerButton.qml Material3Carousel.qml Material3CarouselItem.qml Material3CarouselImageDelegate.qml ${material3_carousel_files} ${material3_picker_files} ${material3_other_control_files} internal/feedback/Material3Ripple.qml
         internal/menus/Material3MenuItemBackground.qml
         internal/menus/Material3MenuEnterTransition.qml
         internal/menus/Material3MenuExitTransition.qml
